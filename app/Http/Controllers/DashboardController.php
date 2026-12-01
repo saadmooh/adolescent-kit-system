@@ -57,9 +57,9 @@ class DashboardController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        // بيانات تغذية النموذج متعدد الخطوات
+        // بيانات تغذية النموذج متعدد الخطوات (تقتصر على الحسابات المعتمدة والمفعّلة)
         $institutions = Institution::orderBy('name')->get();
-        $facilitators = User::whereIn('role', ['facilitator', 'assistant', 'admin'])
+        $facilitators = User::where('approval_status', 'approved')
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -78,18 +78,45 @@ class DashboardController extends Controller
 
         // ===== قسم الإحصائيات =====
         if ($can('stats.view')) {
-            $data += [
-                'totalSessions'      => TrainingSession::count(),
-                'completedSessions'  => TrainingSession::where('status', 'completed')->count(),
-                'approvedSessions'   => TrainingSession::where('status', 'approved')->count(),
-                'totalBeneficiaries' => Beneficiary::count(),
-                'maleCount'          => Beneficiary::where('gender', 'ذكر')->count(),
-                'femaleCount'        => Beneficiary::where('gender', 'أنثى')->count(),
-                'disabledCount'      => Beneficiary::where('has_disability', true)->count(),
-                'chronicCount'       => Beneficiary::where('has_chronic_disease', true)->count(),
-                'totalInstitutions'  => Institution::count(),
-                'totalFacilitators'  => User::whereIn('role', ['facilitator', 'assistant', 'admin'])->count(),
-            ];
+            if ($can('sessions.view_all')) {
+                $data += [
+                    'totalSessions'      => TrainingSession::count(),
+                    'completedSessions'  => TrainingSession::where('status', 'completed')->count(),
+                    'approvedSessions'   => TrainingSession::where('status', 'approved')->count(),
+                    'totalBeneficiaries' => Beneficiary::count(),
+                    'maleCount'          => Beneficiary::where('gender', 'ذكر')->count(),
+                    'femaleCount'        => Beneficiary::where('gender', 'أنثى')->count(),
+                    'disabledCount'      => Beneficiary::where('has_disability', true)->count(),
+                    'chronicCount'       => Beneficiary::where('has_chronic_disease', true)->count(),
+                    'totalInstitutions'  => Institution::count(),
+                    'totalFacilitators'  => User::where('approval_status', 'approved')->where('is_active', true)->count(),
+                ];
+            } else {
+                // الميسّر يرى إحصائيات جلساته المسندة إليه فقط
+                $ownQuery = TrainingSession::where(function ($query) use ($user) {
+                    $query->where('lead_facilitator_1_id', $user->id)
+                        ->orWhere('lead_facilitator_2_id', $user->id)
+                        ->orWhereJsonContains('assistant_facilitators', $user->name)
+                        ->orWhereJsonContains('assistant_facilitators', (string) $user->id);
+                });
+                $ownSessionIds = (clone $ownQuery)->pluck('id');
+                $ownBeneficiaries = Beneficiary::whereHas('attendances', function ($q) use ($ownSessionIds) {
+                    $q->whereIn('training_session_id', $ownSessionIds)->where('attended', true);
+                });
+
+                $data += [
+                    'totalSessions'      => (clone $ownQuery)->count(),
+                    'completedSessions'  => (clone $ownQuery)->where('status', 'completed')->count(),
+                    'approvedSessions'   => (clone $ownQuery)->where('status', 'approved')->count(),
+                    'totalBeneficiaries' => (clone $ownBeneficiaries)->count(),
+                    'maleCount'          => (clone $ownBeneficiaries)->where('gender', 'ذكر')->count(),
+                    'femaleCount'        => (clone $ownBeneficiaries)->where('gender', 'أنثى')->count(),
+                    'disabledCount'      => (clone $ownBeneficiaries)->where('has_disability', true)->count(),
+                    'chronicCount'       => (clone $ownBeneficiaries)->where('has_chronic_disease', true)->count(),
+                    'totalInstitutions'  => (clone $ownQuery)->distinct('institution_id')->count('institution_id'),
+                    'totalFacilitators'  => $facilitators->count(),
+                ];
+            }
         }
 
         // ===== طلبات التسجيل بانتظار الاعتماد =====
@@ -97,14 +124,19 @@ class DashboardController extends Controller
             $data['pendingUsers'] = User::where('approval_status', 'pending')->latest()->get();
         }
 
+        // ===== الأدوار المتاحة (تُمرّر عند وجود صلاحية العرض أو الاعتماد) =====
+        if ($can('users.view') || $can('users.approve')) {
+            $data['roles'] = Role::orderBy('name')->get();
+        }
+
         // ===== إدارة المستخدمين =====
         if ($can('users.view')) {
             $data['allUsers'] = User::where('approval_status', '!=', 'pending')
+                ->with('roleModel')
                 ->withCount('leadSessions')
                 ->orderByDesc('is_active')
                 ->orderBy('name')
                 ->get();
-            $data['roles'] = Role::orderBy('name')->get();
         }
 
         // ===== إدارة الأدوار والصلاحيات =====

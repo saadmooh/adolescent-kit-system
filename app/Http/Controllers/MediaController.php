@@ -28,7 +28,7 @@ class MediaController extends Controller
         // حماية من رفع الملفات الخبيثة (Strict MIME and Extension Whitelist)
         if ($category === 'activity_video') {
             $request->validate([
-                'file' => 'required|file|mimes:mp4,mov,avi,webm,mkv|mimetypes:video/mp4,video/quicktime,video/webm,video/x-msvideo|max:102400',
+                'file' => 'required|file|mimes:mp4,mov,avi,webm,mkv|mimetypes:video/mp4,video/quicktime,video/webm,video/x-msvideo,video/x-matroska|max:102400',
             ], [
                 'file.mimes' => 'ملف الفيديو يجب أن يكون بصيغة صالحة (mp4, mov, avi, webm, mkv).',
                 'file.max' => 'الحد الأقصى لحجم الفيديو هو 100 ميغابايت.',
@@ -49,6 +49,15 @@ class MediaController extends Controller
         $extension = strtolower($file->getClientOriginalExtension());
         if (in_array($extension, $forbiddenExtensions, true)) {
             abort(400, 'نوع الملف المرفوع غير مسموح به نهائياً لأسباب أمنية.');
+        }
+
+        // منع تراكم ملفات يتيمة للفئات الإلزامية أحادية المرفق
+        if ($category !== 'extra') {
+            $existing = $report->mediaAttachments()->where('category', $category)->get();
+            foreach ($existing as $item) {
+                Storage::disk('public')->delete($item->file_path);
+                $item->delete();
+            }
         }
 
         // تطهير اسم الملف وتخزينه بأمان

@@ -74,7 +74,9 @@ class RolesAndPermissionsSeeder extends Seeder
         );
         $assistant->permissions()->sync(
             Permission::whereIn('key', [
-                'attendance.manage', 'reports.manage', 'exports.print',
+                'attendance.view', 'attendance.manage',
+                'reports.view', 'reports.manage',
+                'exports.print',
             ])->pluck('id')
         );
     }

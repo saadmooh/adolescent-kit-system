@@ -79,6 +79,8 @@ class User extends Authenticatable
             return true;
         }
 
+        $this->loadMissing('roleModel.permissions');
+
         return $this->roleModel?->hasPermission($key) ?? false;
     }
 

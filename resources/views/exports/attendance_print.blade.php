@@ -123,7 +123,7 @@
             @for($i = 0; $i < $totalRows; $i++)
                 @php $att = $attendances[$i] ?? null; @endphp
                 <tr>
-                    <td>{{ sprintf('%02d', $i + 1) }}</td>
+                    <td>{{ sprintf('%02d', $att ? $att->serial_number : ($i + 1)) }}</td>
                     <td class="text-right">{{ $att ? $att->beneficiary->full_name : '' }}</td>
                     <td>{{ $att ? $att->beneficiary->birth_date->format('d/m/Y') : '' }}</td>
                     <td>{{ $att ? $att->beneficiary->municipality : '' }}</td>

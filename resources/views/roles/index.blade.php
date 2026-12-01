@@ -4,22 +4,15 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="bg-unicef-dark text-white p-6 border-2 border-unicef-dark">
-        <h1 class="text-xl font-black">الأدوار والصلاحيات</h1>
-        <p class="text-xs text-neutral-300 mt-1">أنشئ أدواراً جديدة ووزّع الصلاحيات عليها.</p>
+    <div class="bg-unicef-dark text-white p-6 border-2 border-unicef-dark flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-xl font-black">الأدوار والصلاحيات</h1>
+            <p class="text-xs text-neutral-300 mt-1">أنشئ أدواراً جديدة ووزّع الصلاحيات عليها.</p>
+        </div>
+        <a href="{{ route('dashboard') }}" class="px-4 py-2 border border-white text-white hover:bg-white hover:text-unicef-dark font-bold text-xs transition self-start sm:self-auto">
+            &rarr; العودة للوحة الموحّدة
+        </a>
     </div>
-
-    @if(session('success'))
-        <div class="bg-unicef-green text-white border-2 border-unicef-dark px-4 py-3 text-xs font-bold">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="bg-red-600 text-white border-2 border-unicef-dark px-4 py-3 text-xs font-bold">
-            {{ session('error') }}
-        </div>
-    @endif
 
     <div class="grid lg:grid-cols-2 gap-6">
         @foreach($roles as $role)
@@ -65,7 +58,7 @@
 
             @if(!$role->is_builtin)
             <form action="{{ route('admin.roles.destroy', $role) }}" method="POST" class="border-t-2 border-unicef-dark p-3"
-                  onsubmit="return confirm('حذف الدور «{{ $role->name }}» نهائياً؟')">
+                  onsubmit="return confirm({{ Illuminate\Support\Js::from("حذف الدور «{$role->name}» نهائياً؟") }})">
                 @csrf @method('DELETE')
                 <button class="w-full bg-red-600 text-white border-2 border-unicef-dark px-4 py-2 text-xs font-bold">
                     حذف الدور

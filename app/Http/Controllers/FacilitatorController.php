@@ -35,6 +35,11 @@ class FacilitatorController extends Controller
             ? $validated['password']
             : Str::random(10) . rand(10, 99);
 
+        if ($validated['role'] === 'admin' && auth()->user()?->role !== 'admin') {
+            return redirect()->to(route('dashboard') . '#facilitators-section')
+                ->withErrors(['error' => 'غير مصرح لك بإنشاء حساب بدور مدير النظام.']);
+        }
+
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -82,6 +87,12 @@ class FacilitatorController extends Controller
                 ->withErrors(['error' => 'لا يمكنك تجريد حسابك الحالي من صلاحيات مسؤول النظام (Admin).']);
         }
 
+        // حماية من تصعيد الصلاحيات: منع غير المدير من تعديل حساب مدير أو إسناد دور مدير النظام
+        if (auth()->user()?->role !== 'admin' && ($user->role === 'admin' || $validated['role'] === 'admin')) {
+            return redirect()->to(route('dashboard') . '#facilitators-section')
+                ->withErrors(['error' => 'غير مصرح لك بتعديل حساب مدير النظام أو إسناد دوره.']);
+        }
+
         $user->name = $validated['name'];
         $user->email = $validated['email'];
         $user->phone = $validated['phone'] ?? null;
@@ -105,6 +116,11 @@ class FacilitatorController extends Controller
         $role = $request->input('role', $user->role);
         if (!\App\Models\Role::where('slug', $role)->exists()) {
             $role = 'facilitator';
+        }
+
+        if ($role === 'admin' && auth()->user()?->role !== 'admin') {
+            return redirect()->to(route('dashboard') . '#approvals-section')
+                ->withErrors(['error' => 'غير مصرح لك باعتماد حساب وإسناد دور مدير النظام.']);
         }
 
         $roleName = \App\Models\Role::where('slug', $role)->value('name') ?? $role;
@@ -140,6 +156,11 @@ class FacilitatorController extends Controller
                 ->withErrors(['error' => 'لا يمكنك تعطيل حسابك الحالي.']);
         }
 
+        if ($user->role === 'admin' && auth()->user()?->role !== 'admin') {
+            return redirect()->to(route('dashboard') . '#facilitators-section')
+                ->withErrors(['error' => 'غير مصرح لك بتعطيل أو تفعيل حساب مدير النظام.']);
+        }
+
         $user->is_active = !$user->is_active;
         $user->save();
 
@@ -153,6 +174,11 @@ class FacilitatorController extends Controller
         if ($user->id === auth()->id()) {
             return redirect()->to(route('dashboard') . '#facilitators-section')
                 ->withErrors(['error' => 'لا يمكنك حذف حسابك الحالي.']);
+        }
+
+        if ($user->role === 'admin' && auth()->user()?->role !== 'admin') {
+            return redirect()->to(route('dashboard') . '#facilitators-section')
+                ->withErrors(['error' => 'غير مصرح لك بحذف حساب مدير النظام.']);
         }
 
         $user->delete();

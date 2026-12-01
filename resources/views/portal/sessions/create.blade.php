@@ -7,11 +7,12 @@
      x-data="{
         institutions: {{ $institutions->toJson() }},
         wilayasData: {{ json_encode($wilayasData, JSON_UNESCAPED_UNICODE) }},
-        selectedInstId: '',
-        selectedWilaya: 'الجزائر',
-        selectedMunicipality: 'باب الوادي',
-        lead1: '{{ Auth::id() ?? '' }}',
-        lead2: '',
+        selectedInstId: @js((string) old('institution_id', '')),
+        selectedWilaya: @js(old('wilaya', 'الجزائر')),
+        selectedMunicipality: @js(old('municipality', 'باب الوادي')),
+        lead1: @js((string) old('lead_facilitator_1_id', Auth::id() ?? '')),
+        lead2: @js((string) old('lead_facilitator_2_id', '')),
+        assistants: @js(array_slice(array_pad(old('assistant_facilitators', []), 6, ''), 0, 6)),
         
         onInstitutionChange() {
             const inst = this.institutions.find(i => i.id == this.selectedInstId);
@@ -113,9 +114,11 @@
                 <h2 class="font-black text-sm text-unicef-dark uppercase">
                     2. طاقم الميسرين والمساعدين
                 </h2>
-                <a href="{{ route('admin.dashboard') }}#facilitators-section" target="_blank" class="text-[11px] font-bold text-unicef-dark underline hover:bg-unicef-dark hover:text-white px-1">
+                @if(Auth::user()->hasPermission('users.view'))
+                <a href="{{ route('dashboard') }}#facilitators-section" target="_blank" class="text-[11px] font-bold text-unicef-dark underline hover:bg-unicef-dark hover:text-white px-1">
                     [ + ] إدخال ميسرين جدد في القائمة المعتمدة
                 </a>
+                @endif
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -152,11 +155,11 @@
                     @for($i = 0; $i < 6; $i++)
                         <div>
                             <label class="block text-[11px] font-bold text-neutral-700 mb-0.5">المساعد {{ $i + 1 }}:</label>
-                            <select name="assistant_facilitators[]" class="w-full p-2 text-xs">
+                            <select name="assistant_facilitators[]" x-model="assistants[{{ $i }}]" class="w-full p-2 text-xs">
                                 <option value="">— اختر مساعد {{ $i + 1 }} (اختياري) —</option>
                                 @foreach($facilitators as $f)
-                                    <option value="{{ $f->name }}" :disabled="lead1 == '{{ $f->id }}' || lead2 == '{{ $f->id }}'">
-                                        {{ $f->name }} @if($f->role === 'assistant') [مساعد] @elseif($f->role === 'admin') [مدير] @else [ميسر] @endif
+                                    <option value="{{ $f->name }}" :disabled="lead1 == '{{ $f->id }}' || lead2 == '{{ $f->id }}' || assistants.some((a, idx) => idx !== {{ $i }} && a === @js($f->name))">
+                                        {{ $f->name }} @if($f->role === 'assistant') [مساعد] @elseif($f->role === 'admin') [مدير] @else [{{ $f->roleName() }}] @endif
                                     </option>
                                 @endforeach
                             </select>

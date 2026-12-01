@@ -14,6 +14,7 @@ use App\Traits\AuthorizesSessionAccess;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class PortalController extends Controller
 {
@@ -22,37 +23,6 @@ class PortalController extends Controller
     public function __construct(
         protected ReportAggregationService $aggregationService
     ) {}
-
-    /**
-     * الواجهة الرئيسية للميسر في الميدان: قائمة الأنشطة مرتبة تنازلياً (الجديد أولاً) مع البحث والمودال
-     */
-    public function index()
-    {
-        $user = Auth::user();
-
-        // الجلسات الخاصة بالميسر الحالي مرتبة تنازلياً (الأحدث هو الأول دائماً)
-        $mySessions = TrainingSession::with(['institution', 'leadFacilitator1', 'leadFacilitator2', 'attendances', 'activityReport'])
-            ->where(function ($query) use ($user) {
-                if ($user->role !== 'admin') {
-                    $query->where('lead_facilitator_1_id', $user->id)
-                          ->orWhere('lead_facilitator_2_id', $user->id)
-                          ->orWhereJsonContains('assistant_facilitators', $user->name);
-                }
-            })
-            ->latest('session_date')
-            ->latest('id')
-            ->get();
-
-        // بيانات المؤسسات والميسرين والولايات لتغذية Multi-step Form Modal مباشرة
-        $institutions = Institution::orderBy('name')->get();
-        $facilitators = User::whereIn('role', ['facilitator', 'assistant', 'admin'])
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
-        $wilayasData = ReportAggregationService::WILAYAS_DATA;
-
-        return view('portal.index', compact('mySessions', 'institutions', 'facilitators', 'wilayasData'));
-    }
 
     /**
      * حذف النشاط / الجلسة التدريبية
@@ -68,7 +38,7 @@ class PortalController extends Controller
         $title = $session->title;
         $session->delete();
 
-        return redirect()->route('portal.dashboard')
+        return redirect()->route('dashboard')
             ->with('success', "تم حذف النشاط ({$title}) بنجاح.");
     }
 
@@ -78,7 +48,10 @@ class PortalController extends Controller
     public function createSession()
     {
         $institutions = Institution::orderBy('name')->get();
-        $facilitators = User::whereIn('role', ['facilitator', 'assistant', 'admin'])->orderBy('name')->get();
+        $facilitators = User::where('approval_status', 'approved')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
 
         // قائمة الولايات والبلديات الجزائرية للربط التلقائي
         $wilayasData = ReportAggregationService::WILAYAS_DATA;
@@ -170,7 +143,7 @@ class PortalController extends Controller
 
         $validated = $request->validate([
             'full_name' => 'required|string|max:150',
-            'birth_date' => 'required|date|before:today',
+            'birth_date' => 'required|date|before:today|before_or_equal:' . $session->session_date->format('Y-m-d'),
             'gender' => 'required|in:ذكر,أنثى',
             'municipality' => 'required|string|max:100',
             'is_schooled' => 'required|boolean',
@@ -255,7 +228,10 @@ class PortalController extends Controller
         $this->authorizeSessionAccess($session);
 
         $institutions = Institution::orderBy('name')->get();
-        $facilitators = User::whereIn('role', ['facilitator', 'assistant', 'admin'])->orderBy('name')->get();
+        $facilitators = User::where('approval_status', 'approved')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
 
         $wilayasData = ReportAggregationService::WILAYAS_DATA;
 
@@ -269,10 +245,17 @@ class PortalController extends Controller
     {
         $this->authorizeSessionAccess($session);
 
-        // حماية أمنية: منع تصعيد الصلاحيات واعتماد الجلسة إلا لمن يملك صلاحية الاعتماد
-        $statusRule = Auth::user()->hasPermission('sessions.approve')
-            ? 'required|in:draft,ongoing,completed,approved'
-            : 'required|in:draft,ongoing,completed';
+        $canApprove = Auth::user()->hasPermission('sessions.approve');
+
+        // حماية أمنية: منع تصعيد الصلاحيات واعتماد الجلسة إلا لمن يملك صلاحية الاعتماد،
+        // مع الحفاظ على حالة الجلسة المعتمدة مسبقاً إذا عدّلها الميسر.
+        if ($canApprove) {
+            $statusRule = 'required|in:draft,ongoing,completed,approved';
+        } elseif ($session->status === 'approved') {
+            $statusRule = 'sometimes|in:approved';
+        } else {
+            $statusRule = 'required|in:draft,ongoing,completed';
+        }
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -308,6 +291,10 @@ class PortalController extends Controller
             $validated['assistant_facilitators'] = array_values(array_unique($assistants));
         }
 
+        if (!$canApprove && $session->status === 'approved') {
+            $validated['status'] = 'approved';
+        }
+
         $session->update($validated);
 
         if ($session->activityReport) {
@@ -331,13 +318,14 @@ class PortalController extends Controller
         $this->authorizeSessionAccess($session);
 
         // حماية IDOR: التحقق من أن اليافع مسجل فعلياً في كشف حضور هذه الجلسة
-        if (!$session->attendances()->where('beneficiary_id', $beneficiary->id)->exists()) {
+        $currentAttendance = $session->attendances()->where('beneficiary_id', $beneficiary->id)->first();
+        if (!$currentAttendance) {
             abort(404, 'اليافع المحدد غير مسجل في كشف حضور هذه الجلسة.');
         }
 
         $validated = $request->validate([
             'full_name' => 'required|string|max:150',
-            'birth_date' => 'required|date|before:today',
+            'birth_date' => 'required|date|before:today|before_or_equal:' . $session->session_date->format('Y-m-d'),
             'gender' => 'required|in:ذكر,أنثى',
             'municipality' => 'required|string|max:100',
             'is_schooled' => 'required|boolean',
@@ -347,12 +335,21 @@ class PortalController extends Controller
             'has_disability' => 'required|boolean',
             'disability_type' => 'required_if:has_disability,1|nullable|in:حركية,بصرية,الصم البكم,شيء آخر',
             'disability_details' => 'nullable|string|max:255',
-            'serial_number' => 'nullable|integer|min:1|max:70',
+            'serial_number' => [
+                'nullable',
+                'integer',
+                'min:1',
+                'max:70',
+                Rule::unique('attendances', 'serial_number')
+                    ->where('training_session_id', $session->id)
+                    ->ignore($currentAttendance->id),
+            ],
         ], [
             'education_level.in' => 'يرجى تحديد المستوى الدراسي من القائمة المعتمدة.',
             'chronic_disease_details.required_if' => 'يرجى تحديد نوع وتفاصيل المرض المزمن عند الإشارة إلى وجوده.',
             'disability_type.required_if' => 'يرجى تحديد نوع الإعاقة عند الإشارة إلى وجودها.',
             'disability_type.in' => 'يرجى تحديد نوع الإعاقة من القائمة المعتمدة.',
+            'serial_number.unique' => 'الرقم التسلسلي المحدد مستخدم مسبقاً ليافع آخر في نفس الجلسة.',
         ]);
 
         $educationLevel = $request->boolean('is_schooled') ? $validated['education_level'] : 'غير متمدرس';

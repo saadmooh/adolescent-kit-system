@@ -10,33 +10,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
-    <!-- Tailwind CSS مع ألوان اليونيسف الرسمية -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        unicef: {
-                            // ألوان اليونيسف الرسمية — المصدر: github.com/unicef/unicef-material-ui
-                            blue: '#1CABE2',
-                            darkBlue: '#374EA2',
-                            dark: '#002F6C',
-                            navy: '#002F6C',
-                            cyan: '#00AEEF',
-                            light: '#F0F9FE',
-                            yellow: '#FFC20E',
-                            green: '#00B589',
-                            red: '#E2231A',
-                            gray: '#5A6A80'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- أصول Tailwind CSS و Alpine.js المبنية محلياً -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
         body {
@@ -49,11 +24,6 @@
         /* أشكال حادة بلا انحناءات — سياسة النظام */
         *, *::before, *::after {
             border-radius: 0 !important;
-        }
-
-        /* تحسين الحدود الحادة بألوان اليونيسف */
-        .border, [class*="border-"] {
-            border-color: #002F6C;
         }
 
         /* تنسيقات حقول الإدخال بنمط UNICEF Material UI */
@@ -115,7 +85,7 @@
 
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="px-3.5 py-1.5 border-2 border-white/30 text-white hover:bg-white hover:text-unicef-dark transition text-xs font-bold">
+                            <button type="submit" class="px-3.5 py-1.5 border-2 border-white/30 text-white hover:bg-white hover:text-unicef-dark transition text-xs font-bold whitespace-nowrap">
                                 تسجيل الخروج
                             </button>
                         </form>
@@ -140,7 +110,7 @@
     @auth
     <div class="md:hidden bg-unicef-dark text-white p-2 flex justify-around text-xs font-bold no-print border-b border-unicef-blue">
         <a href="{{ route('dashboard') }}" class="py-1 px-2 {{ request()->routeIs('dashboard') ? 'bg-unicef-blue text-white' : 'text-unicef-light' }}">اللوحة الموحّدة</a>
-        @if(Auth::user()->role === 'admin')
+        @if(Auth::user()->hasPermission('roles.manage'))
         <a href="{{ route('admin.roles.index') }}" class="py-1 px-2 {{ request()->routeIs('admin.roles*') ? 'bg-unicef-blue text-white' : 'text-unicef-light' }}">الأدوار</a>
         @endif
     </div>

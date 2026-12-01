@@ -20,18 +20,26 @@
         </div>
 
         <div class="flex items-center flex-wrap gap-2">
+            @if(Auth::user()->hasPermission('attendance.manage'))
             <button @click="showModal = true" class="px-3.5 py-2 bg-white text-unicef-dark hover:bg-neutral-200 border-2 border-white text-xs font-black transition">
                 [ + ] تسجيل يافع جديد
             </button>
+            @endif
+            @if(Auth::user()->hasPermission('sessions.edit'))
             <a href="{{ route('portal.sessions.edit', $session) }}" class="px-3 py-2 bg-unicef-darkBlue text-white border border-white hover:bg-white hover:text-unicef-dark text-xs font-bold transition">
                 ✏️ تعديل بيانات الجلسة
             </a>
+            @endif
+            @if(Auth::user()->hasPermission('reports.view'))
             <a href="{{ route('portal.sessions.report', $session) }}" class="px-3 py-2 bg-unicef-darkBlue text-white border border-white hover:bg-unicef-darkBlue text-xs font-bold transition">
                 الانتقال للتقرير &larr;
             </a>
+            @endif
+            @if(Auth::user()->hasPermission('exports.print'))
             <a href="{{ route('sessions.print.attendance', $session) }}" target="_blank" class="px-3 py-2 border border-white text-white hover:bg-white hover:text-unicef-dark text-xs font-bold transition">
                 🖨️ طباعة
             </a>
+            @endif
         </div>
     </div>
 
@@ -43,11 +51,11 @@
         </div>
         <div class="bg-white p-3 border-2 border-unicef-dark shadow-[3px_3px_0px_0px_rgba(0,47,108,1)] text-center">
             <div class="text-[10px] text-neutral-500 font-bold uppercase">الذكور</div>
-            <div class="text-xl font-black text-unicef-dark mt-0.5 font-mono" x-text="stats.male_count + ' (' + stats.male_percentage + '%)'">{{ $stats['male_count'] }} ({{ $stats['male_percentage'] }}%)</div>
+            <div class="text-xl font-black text-unicef-dark mt-0.5 font-mono"><span dir="ltr" class="inline-block" x-text="stats.male_count + ' (' + stats.male_percentage + '%)'">{{ $stats['male_count'] }} ({{ $stats['male_percentage'] }}%)</span></div>
         </div>
         <div class="bg-white p-3 border-2 border-unicef-dark shadow-[3px_3px_0px_0px_rgba(0,47,108,1)] text-center">
             <div class="text-[10px] text-neutral-500 font-bold uppercase">الإناث</div>
-            <div class="text-xl font-black text-unicef-dark mt-0.5 font-mono" x-text="stats.female_count + ' (' + stats.female_percentage + '%)'">{{ $stats['female_count'] }} ({{ $stats['female_percentage'] }}%)</div>
+            <div class="text-xl font-black text-unicef-dark mt-0.5 font-mono"><span dir="ltr" class="inline-block" x-text="stats.female_count + ' (' + stats.female_percentage + '%)'">{{ $stats['female_count'] }} ({{ $stats['female_percentage'] }}%)</span></div>
         </div>
         <div class="bg-white p-3 border-2 border-unicef-dark shadow-[3px_3px_0px_0px_rgba(0,47,108,1)] text-center">
             <div class="text-[10px] text-neutral-500 font-bold uppercase">المتمدرسون</div>
@@ -97,12 +105,31 @@
                         <th class="py-2.5 px-3 text-center">الجنس</th>
                         <th class="py-2.5 px-3">المرض المزمن / الإعاقة</th>
                         <th class="py-2.5 px-3 text-center">حالة الحضور</th>
+                        @if(Auth::user()->hasPermission('attendance.manage'))
                         <th class="py-2.5 px-3 text-center">الإجراءات والتحكم</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-unicef-dark font-medium text-unicef-dark">
+                    @php $canManageAttendance = Auth::user()->hasPermission('attendance.manage'); @endphp
                     @forelse($attendances as $att)
-                        @php $b = $att->beneficiary; @endphp
+                        @php
+                            $b = $att->beneficiary;
+                            $beneficiaryPayload = [
+                                'id' => $b->id,
+                                'full_name' => $b->full_name,
+                                'birth_date' => $b->birth_date->format('Y-m-d'),
+                                'gender' => $b->gender,
+                                'municipality' => $b->municipality,
+                                'is_schooled' => (bool) $b->is_schooled,
+                                'education_level' => $b->education_level,
+                                'has_chronic_disease' => (bool) $b->has_chronic_disease,
+                                'chronic_disease_details' => $b->chronic_disease_details,
+                                'has_disability' => (bool) $b->has_disability,
+                                'disability_type' => $b->disability_type,
+                                'disability_details' => $b->disability_details,
+                            ];
+                        @endphp
                         <tr class="hover:bg-neutral-50 transition"
                             :class="{ 'opacity-40 bg-neutral-100': !attendedMap[{{ $att->id }}] }"
                             x-show="matchesFilter(@js($b->full_name), @js($b->municipality), @js($b->gender), {{ $att->id }})">
@@ -135,6 +162,7 @@
                                 @endif
                             </td>
                             <td class="py-2.5 px-3 text-center">
+                                @if($canManageAttendance)
                                 <button type="button"
                                         @click="toggleAttendance({{ $att->id }}, '{{ route('portal.sessions.attendance.toggle', [$session, $att]) }}')"
                                         :disabled="togglingIds[{{ $att->id }}]"
@@ -143,15 +171,21 @@
                                         x-text="attendedMap[{{ $att->id }}] ? '[ ✓ ] حاضر' : '[ ✗ ] غائب'">
                                     {{ $att->attended ? '[ ✓ ] حاضر' : '[ ✗ ] غائب' }}
                                 </button>
+                                @else
+                                <span class="border border-unicef-dark px-2.5 py-1 text-xs font-bold inline-block {{ $att->attended ? 'bg-unicef-dark text-white' : 'bg-white text-unicef-dark' }}">
+                                    {{ $att->attended ? '[ ✓ ] حاضر' : '[ ✗ ] غائب' }}
+                                </span>
+                                @endif
                             </td>
+                            @if($canManageAttendance)
                             <td class="py-2.5 px-3 text-center">
                                 <div class="inline-flex items-center gap-1.5">
                                     <button type="button" 
-                                            @click="openEditModal({{ $att->toJson() }}, {{ $b->toJson() }})" 
+                                            @click="openEditModal({{ Illuminate\Support\Js::from(['serial_number' => $att->serial_number]) }}, {{ Illuminate\Support\Js::from($beneficiaryPayload) }})" 
                                             class="border border-unicef-dark px-2 py-0.5 bg-white text-unicef-dark hover:bg-unicef-dark hover:text-white font-bold transition text-[11px]">
                                         ✏️ تعديل
                                     </button>
-                                    <form action="{{ route('portal.sessions.attendance.destroy', [$session, $att]) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف اليافع ({{ $b->full_name }}) من كشف الحضور؟')">
+                                    <form action="{{ route('portal.sessions.attendance.destroy', [$session, $att]) }}" method="POST" onsubmit="return confirm({{ Illuminate\Support\Js::from("هل أنت متأكد من حذف اليافع ({$b->full_name}) من كشف الحضور؟") }})">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="border border-unicef-dark px-1.5 py-0.5 bg-neutral-100 text-unicef-dark hover:bg-unicef-dark hover:text-white font-bold transition text-[11px]" title="حذف اليافع">
@@ -160,11 +194,12 @@
                                     </form>
                                 </div>
                             </td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-8 text-center text-neutral-400 font-bold">
-                                لا يوجد يافعون مسجلون بعد. اضغط على زر "تسجيل يافع جديد".
+                            <td colspan="{{ $canManageAttendance ? 9 : 8 }}" class="py-8 text-center text-neutral-400 font-bold">
+                                لا يوجد يافعون مسجلون بعد.
                             </td>
                         </tr>
                     @endforelse
@@ -227,7 +262,8 @@
 
                     <div>
                         <label class="block font-bold text-unicef-dark mb-1">المستوى الدراسي *</label>
-                        <select name="education_level" x-model="eduLevel" required class="w-full p-2.5 text-xs" :class="{'bg-neutral-100 text-neutral-400': !isSchooled}">
+                        <input type="hidden" name="education_level" value="غير متمدرس" :disabled="isSchooled">
+                        <select name="education_level" x-model="eduLevel" required :disabled="!isSchooled" class="w-full p-2.5 text-xs" :class="{'bg-neutral-100 text-neutral-400 cursor-not-allowed': !isSchooled}">
                             <option value="ابتدائي">ابتدائي</option>
                             <option value="متوسط">متوسط</option>
                             <option value="ثانوي">ثانوي</option>
@@ -344,7 +380,8 @@
 
                     <div>
                         <label class="block font-bold text-unicef-dark mb-1">المستوى الدراسي *</label>
-                        <select name="education_level" x-model="editEduLevel" required class="w-full p-2.5 text-xs" :class="{'bg-neutral-100 text-neutral-400': !editIsSchooled}">
+                        <input type="hidden" name="education_level" value="غير متمدرس" :disabled="editIsSchooled">
+                        <select name="education_level" x-model="editEduLevel" required :disabled="!editIsSchooled" class="w-full p-2.5 text-xs" :class="{'bg-neutral-100 text-neutral-400 cursor-not-allowed': !editIsSchooled}">
                             <option value="ابتدائي">ابتدائي</option>
                             <option value="متوسط">متوسط</option>
                             <option value="ثانوي">ثانوي</option>
@@ -449,9 +486,18 @@ function attendancePage() {
             }
         },
 
+        normalizeAr(str) {
+            return String(str || '')
+                .toLowerCase()
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .trim();
+        },
+
         matchesFilter(name, municipality, gender, attId) {
-            const q = this.searchQuery.trim().toLowerCase();
-            if (q && !name.toLowerCase().includes(q) && !municipality.toLowerCase().includes(q)) return false;
+            const q = this.normalizeAr(this.searchQuery);
+            if (q && !this.normalizeAr(name).includes(q) && !this.normalizeAr(municipality).includes(q)) return false;
             if (this.filterGender && gender !== this.filterGender) return false;
             if (this.filterStatus === 'present' && !this.attendedMap[attId]) return false;
             if (this.filterStatus === 'absent' && this.attendedMap[attId]) return false;

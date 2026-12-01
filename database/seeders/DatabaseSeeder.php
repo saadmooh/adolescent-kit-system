@@ -30,6 +30,9 @@ class DatabaseSeeder extends Seeder
                 'wilaya' => 'الجزائر',
                 'municipality' => 'الجزائر الوسطى',
                 'password' => Hash::make('password123'),
+                'approval_status' => 'approved',
+                'is_active' => true,
+                'approved_at' => now(),
             ]
         );
 
@@ -42,6 +45,9 @@ class DatabaseSeeder extends Seeder
                 'wilaya' => 'الجزائر',
                 'municipality' => 'باب الوادي',
                 'password' => Hash::make('password123'),
+                'approval_status' => 'approved',
+                'is_active' => true,
+                'approved_at' => now(),
             ]
         );
 
@@ -54,6 +60,9 @@ class DatabaseSeeder extends Seeder
                 'wilaya' => 'الجزائر',
                 'municipality' => 'بولوغين',
                 'password' => Hash::make('password123'),
+                'approval_status' => 'approved',
+                'is_active' => true,
+                'approved_at' => now(),
             ]
         );
 

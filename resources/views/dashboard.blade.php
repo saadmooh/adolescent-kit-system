@@ -20,6 +20,7 @@
         step: 1,
         institutions: {{ $institutions->toJson() }},
         wilayasData: {{ json_encode($wilayasData, JSON_UNESCAPED_UNICODE) }},
+        facilitatorNames: @js($facilitators->pluck('name', 'id')),
         institutionName: '',
         selectedWilaya: 'الجزائر',
         selectedMunicipality: 'باب الوادي',
@@ -111,9 +112,9 @@
     @php if ($can('stats.view')): @endphp
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-5 border-2 border-unicef-dark shadow-[4px_4px_0px_0px_rgba(0,47,108,1)] space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-neutral-600 border-b border-unicef-dark pb-1">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold text-neutral-600 border-b border-unicef-dark pb-1">
                 <span>إجمالي الدورات التدريبية</span>
-                <span class="font-mono">[ SESSION ]</span>
+                <span dir="ltr" class="font-mono whitespace-nowrap shrink-0">[ SESSION ]</span>
             </div>
             <div class="text-3xl font-black text-unicef-dark font-mono">{{ $totalSessions }}</div>
             <div class="text-[11px] font-bold text-unicef-dark flex items-center justify-between pt-1 border-t border-neutral-200">
@@ -123,9 +124,9 @@
         </div>
 
         <div class="bg-white p-5 border-2 border-unicef-dark shadow-[4px_4px_0px_0px_rgba(0,47,108,1)] space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-neutral-600 border-b border-unicef-dark pb-1">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold text-neutral-600 border-b border-unicef-dark pb-1">
                 <span>اليافعون المستفيدون</span>
-                <span class="font-mono">[ ADOLESCENTS ]</span>
+                <span dir="ltr" class="font-mono whitespace-nowrap shrink-0">[ ADOLESCENTS ]</span>
             </div>
             <div class="text-3xl font-black text-unicef-dark font-mono">{{ $totalBeneficiaries }}</div>
             <div class="text-[11px] font-bold text-unicef-dark flex items-center justify-between pt-1 border-t border-neutral-200">
@@ -135,9 +136,9 @@
         </div>
 
         <div class="bg-white p-5 border-2 border-unicef-dark shadow-[4px_4px_0px_0px_rgba(0,47,108,1)] space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-neutral-600 border-b border-unicef-dark pb-1">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold text-neutral-600 border-b border-unicef-dark pb-1">
                 <span>الفئات ذات الأولوية</span>
-                <span class="font-mono">[ INCLUSION ]</span>
+                <span dir="ltr" class="font-mono whitespace-nowrap shrink-0">[ INCLUSION ]</span>
             </div>
             <div class="text-3xl font-black text-unicef-dark font-mono">{{ ($disabledCount ?? 0) + ($chronicCount ?? 0) }}</div>
             <div class="text-[11px] font-bold text-unicef-dark flex items-center justify-between pt-1 border-t border-neutral-200">
@@ -147,9 +148,9 @@
         </div>
 
         <div class="bg-white p-5 border-2 border-unicef-dark shadow-[4px_4px_0px_0px_rgba(0,47,108,1)] space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-neutral-600 border-b border-unicef-dark pb-1">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold text-neutral-600 border-b border-unicef-dark pb-1">
                 <span>الميسرون والمؤسسات</span>
-                <span class="font-mono">[ NETWORK ]</span>
+                <span dir="ltr" class="font-mono whitespace-nowrap shrink-0">[ NETWORK ]</span>
             </div>
             <div class="text-3xl font-black text-unicef-dark font-mono">{{ $totalFacilitators ?? 0 }}</div>
             <div class="text-[11px] font-bold text-unicef-dark flex items-center justify-between pt-1 border-t border-neutral-200">
@@ -198,9 +199,11 @@
                         <select name="role"
                                 class="w-full border-2 border-unicef-dark px-2 py-2 text-xs bg-white focus:outline-none focus:bg-unicef-light">
                             @foreach($roles as $r)
-                                <option value="{{ $r->slug }}" @selected($r->slug === $pu->role)>
-                                    {{ $r->name }}
-                                </option>
+                                @if($r->slug !== 'admin' || $user->role === 'admin')
+                                    <option value="{{ $r->slug }}" @selected($r->slug === $pu->role)>
+                                        {{ $r->name }}
+                                    </option>
+                                @endif
                             @endforeach
                         </select>
                     </label>
@@ -210,9 +213,10 @@
                     </button>
                 </form>
 
-                <form action="{{ route('admin.facilitators.reject', $pu) }}" method="POST" class="sm:col-span-2">
-                    @csrf @method('PATCH')
-                    <button class="bg-red-600 text-white border-2 border-unicef-dark px-4 py-2 text-xs font-bold">
+                <form action="{{ route('admin.facilitators.reject', $pu) }}" method="POST" class="sm:col-span-2"
+                      onsubmit="return confirm({{ Illuminate\Support\Js::from("هل تريد بالتأكيد رفض طلب ({$pu->name})؟") }})">
+                    @csrf
+                    <button type="submit" class="bg-red-600 text-white border-2 border-unicef-dark px-4 py-2 text-xs font-bold">
                         رفض الطلب
                     </button>
                 </form>
@@ -305,10 +309,12 @@
 
                         <div>
                             <label class="block font-bold text-unicef-dark mb-1">الصفة / الصلاحية *</label>
-                            <select name="role" required class="w-full p-2 text-xs font-bold border-2 border-unicef-dark">
-                                <option value="facilitator">ميسر رئيسي (Lead Facilitator) - يدير جلسات</option>
-                                <option value="assistant">ميسر مساعد (Assistant) - مشارك ميداني</option>
-                                <option value="admin">مسؤول نظام (Admin) - تحكم مركزي كامل</option>
+                            <select name="role" required class="w-full p-2 text-xs font-bold border-2 border-unicef-dark bg-white">
+                                @foreach($roles as $r)
+                                    @if($r->slug !== 'admin' || $user->role === 'admin')
+                                        <option value="{{ $r->slug }}" @selected($r->slug === 'facilitator')>{{ $r->name }}</option>
+                                    @endif
+                                @endforeach
                             </select>
                         </div>
 
@@ -377,11 +383,11 @@
                                     </td>
                                     <td class="py-2.5 px-3">
                                         @if($f->role === 'admin')
-                                            <span class="border border-unicef-dark px-1.5 py-0.5 bg-unicef-dark text-white text-[10px] font-bold">مدير</span>
+                                            <span class="border border-unicef-dark px-1.5 py-0.5 bg-unicef-dark text-white text-[10px] font-bold">{{ $f->roleName() }}</span>
                                         @elseif($f->role === 'facilitator')
-                                            <span class="border border-unicef-dark px-1.5 py-0.5 bg-white text-unicef-dark text-[10px] font-bold">ميسر رئيسي</span>
+                                            <span class="border border-unicef-dark px-1.5 py-0.5 bg-white text-unicef-dark text-[10px] font-bold">{{ $f->roleName() }}</span>
                                         @else
-                                            <span class="border border-unicef-dark px-1.5 py-0.5 bg-neutral-200 text-unicef-dark text-[10px] font-bold">مساعد</span>
+                                            <span class="border border-unicef-dark px-1.5 py-0.5 bg-neutral-200 text-unicef-dark text-[10px] font-bold">{{ $f->roleName() }}</span>
                                         @endif
                                     </td>
                                     <td class="py-2.5 px-3">
@@ -406,21 +412,21 @@
                                                 class="border border-unicef-dark px-2 py-0.5 text-[10px] font-bold bg-white text-unicef-dark hover:bg-unicef-dark hover:text-white transition">
                                                 ✏️ تعديل
                                             </button>
-                                            @if($f->id !== Auth::id())
+                                            @if($f->id !== Auth::id() && ($f->role !== 'admin' || $user->role === 'admin'))
                                             <form action="{{ route('admin.facilitators.toggleStatus', $f) }}" method="POST" class="inline">
                                                 @csrf
                                                 <button type="submit" class="border border-unicef-dark px-1.5 py-0.5 text-[10px] font-bold hover:bg-unicef-dark hover:text-white transition" title="{{ $f->is_active ? 'تعطيل الحساب' : 'تفعيل الحساب' }}">
                                                     {{ $f->is_active ? '⏸' : '▶️' }}
                                                 </button>
                                             </form>
-                                            <form action="{{ route('admin.facilitators.destroy', $f) }}" method="POST" onsubmit="return confirm('هل تريد بالتأكيد حذف هذا الميسر؟')">
+                                            <form action="{{ route('admin.facilitators.destroy', $f) }}" method="POST" onsubmit="return confirm({{ Illuminate\Support\Js::from("هل تريد بالتأكيد حذف الميسر ({$f->name})؟") }})">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="border border-unicef-dark px-1.5 py-0.5 text-[10px] font-bold hover:bg-unicef-dark hover:text-white transition" title="حذف الميسر">
                                                     🗑️
                                                 </button>
                                             </form>
                                             @else
-                                            <span class="text-neutral-400 text-[10px]">(أنت)</span>
+                                            <span class="text-neutral-400 text-[10px]">{{ $f->id === Auth::id() ? '(أنت)' : '(محمي)' }}</span>
 @php endif; @endphp
                                         </div>
                                     </td>
@@ -490,15 +496,32 @@
 
     <!-- شبكة الأنشطة الميدانية (لكل المستخدمين المسجلين) -->
     <section class="space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 class="text-base font-black text-unicef-dark flex items-center gap-2">
                 <span>📋</span>
                 <span>قائمة الأنشطة والورشات الميدانية (مرتبة تنازلياً: الأحدث أولاً)</span>
             </h2>
-            <span class="text-xs font-semibold text-slate-400">
-                إجمالي الأنشطة: {{ $sessions->count() }}
+            <span class="text-xs font-semibold text-slate-500 font-mono">
+                إجمالي الأنشطة: {{ $sessions->total() }}
             </span>
         </div>
+
+        <!-- شريط البحث في الأنشطة -->
+        <form method="GET" action="{{ route('dashboard') }}" class="bg-white border-2 border-unicef-dark p-3 shadow-[4px_4px_0px_0px_rgba(0,47,108,1)] flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-xs">
+            <input type="text" name="search" value="{{ $search }}"
+                   placeholder="ابحث بالعنوان أو الولاية أو البلدية..."
+                   class="flex-1 px-3 py-2 border-2 border-unicef-dark text-xs bg-white focus:bg-unicef-light">
+            <div class="flex items-center gap-2">
+                <button type="submit" class="px-5 py-2 bg-unicef-dark text-white hover:bg-unicef-darkBlue font-bold border-2 border-unicef-dark transition">
+                    🔍 بحث
+                </button>
+                @if($search)
+                <a href="{{ route('dashboard') }}" class="px-4 py-2 border-2 border-unicef-dark text-unicef-dark hover:bg-neutral-100 font-bold transition">
+                    مسح
+                </a>
+                @endif
+            </div>
+        </form>
 
         @if($search)
         <div class="bg-unicef-light border-2 border-unicef-dark p-3 text-xs font-bold text-unicef-dark">
@@ -615,7 +638,7 @@
 
                         @php if ($can('sessions.delete')): @endphp
                         <form action="{{ route('portal.sessions.destroy', $session) }}" method="POST"
-                            onsubmit="return confirm('هل تريد بالتأكيد حذف النشاط ({{ $session->title }}) نهائياً؟')">
+                            onsubmit="return confirm({{ Illuminate\Support\Js::from("هل تريد بالتأكيد حذف النشاط ({$session->title}) نهائياً؟") }})">
                             @csrf @method('DELETE')
                             <button type="submit"
                                 class="w-full py-2 px-2 bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition flex items-center justify-center gap-1 border border-unicef-dark">
@@ -874,7 +897,7 @@
                             </div>
                             <div>
                                 <span class="text-neutral-500">الميسر المسؤول:</span>
-                                <strong class="block text-unicef-dark">{{ Auth::user()->name }}</strong>
+                                <strong class="block text-unicef-dark" x-text="facilitatorNames[lead1] || 'غير محدد'"></strong>
                             </div>
                             <div>
                                 <span class="text-neutral-500">المقر الدقيق:</span>
@@ -999,10 +1022,12 @@
 
                 <div>
                     <label class="block font-bold text-unicef-dark mb-1">الصفة / الصلاحية *</label>
-                    <select name="role" x-model="facRole" required class="w-full p-2 text-xs font-bold border-2 border-unicef-dark">
-                        <option value="facilitator">ميسر رئيسي (Lead Facilitator) - يدير جلسات</option>
-                        <option value="assistant">ميسر مساعد (Assistant) - مشارك ميداني</option>
-                        <option value="admin">مسؤول نظام (Admin) - تحكم مركزي كامل</option>
+                    <select name="role" x-model="facRole" required class="w-full p-2 text-xs font-bold border-2 border-unicef-dark bg-white">
+                        @foreach($roles as $r)
+                            @if($r->slug !== 'admin' || $user->role === 'admin')
+                                <option value="{{ $r->slug }}">{{ $r->name }}</option>
+                            @endif
+                        @endforeach
                     </select>
                 </div>
 

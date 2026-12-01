@@ -160,7 +160,8 @@
         ابتدائي [ {{ $stats['education_levels']['ابتدائي'] ?? 0 }} ] &nbsp;&nbsp;&nbsp;&nbsp;
         متوسط [ {{ $stats['education_levels']['متوسط'] ?? 0 }} ] &nbsp;&nbsp;&nbsp;&nbsp;
         ثانوي [ {{ $stats['education_levels']['ثانوي'] ?? 0 }} ] &nbsp;&nbsp;&nbsp;&nbsp;
-        تكوين مهني [ {{ $stats['education_levels']['تكوين مهني'] ?? 0 }} ]
+        تكوين مهني [ {{ $stats['education_levels']['تكوين مهني'] ?? 0 }} ] &nbsp;&nbsp;&nbsp;&nbsp;
+        غير متمدرس [ {{ $stats['education_levels']['غير متمدرس'] ?? 0 }} ]
     </div>
     <div class="line-item">
         <strong>معدل العمر:</strong><br>
@@ -174,6 +175,9 @@
             <span class="age-box">من 16 الى 17 ({{ $stats['age_distribution']['من 16 الى 17'] ?? 0 }})</span>
             <span class="age-box">من 17 الى 18 ({{ $stats['age_distribution']['من 17 الى 18'] ?? 0 }})</span>
             <span class="age-box">من 18 الى 19 ({{ $stats['age_distribution']['من 18 الى 19'] ?? 0 }})</span>
+            @if(($stats['age_distribution']['أخرى'] ?? 0) > 0)
+                <span class="age-box">أخرى ({{ $stats['age_distribution']['أخرى'] }})</span>
+            @endif
         </div>
     </div>
 
@@ -201,23 +205,11 @@
     <div class="grid-2">
         <div style="width: 48%;">
             <strong>النشاط المقدم:</strong>
-            @php $selActs = $report->selected_activities ?? []; @endphp
+            @php
+                $selActs = $report->selected_activities ?? [];
+                $actsList = $activitiesCatalog->pluck('title_ar')->all();
+            @endphp
             <ul class="checklist">
-                @php
-                    $actsList = [
-                        'الصمت والأصوات',
-                        'كيف نبدو من الداخل والخارج',
-                        'جمل تبدأ بكلمة «أنا...» أو «لدي...» أو «أستطيع...»',
-                        'ما نقدمه لأنفسنا وللآخرين',
-                        'قصص من منظور الحيوانات والحشرات والطيور',
-                        'خارطة العلاقات',
-                        'كتابة قصة',
-                        'بيئتنا',
-                        'ممارسة مهارات المقابلة',
-                        'جمع القصص',
-                        'أفراد عائلتنا وحوار الأسرة، والأصدقاء، والمجتمع'
-                    ];
-                @endphp
                 @foreach($actsList as $act)
                     <li>[ {{ in_array($act, $selActs) ? 'X' : ' ' }} ] {{ $act }}</li>
                 @endforeach
@@ -226,22 +218,11 @@
 
         <div style="width: 48%;">
             <strong>المهارات / الكفايات المحققة:</strong>
-            @php $selSkills = $report->selected_competencies ?? []; @endphp
+            @php
+                $selSkills = $report->selected_competencies ?? [];
+                $skillsList = $competenciesCatalog->pluck('title_ar')->all();
+            @endphp
             <ul class="checklist">
-                @php
-                    $skillsList = [
-                        'التواصل والتعبير',
-                        'الهوية والاعتزاز بالنفس',
-                        'القيادة والتأثير',
-                        'حل المشكلات وإدارة الأزمات',
-                        'التعامل مع التوتر وإدارة العواطف',
-                        'التعاون والعمل الجماعي',
-                        'التعاطف والاحترام',
-                        'الأمل في المستقبل وتحديد الأهداف',
-                        'التفكير الناقد واتخاذ القرارات',
-                        'الابداع والابتكار'
-                    ];
-                @endphp
                 @foreach($skillsList as $sk)
                     <li>[ {{ in_array($sk, $selSkills) ? 'X' : ' ' }} ] {{ $sk }}</li>
                 @endforeach
@@ -295,7 +276,13 @@
         <div>التاريخ: <span class="dotted">{{ $session->session_date->format('d/m/Y') }}</span></div>
         <div>الميسرين: <span class="dotted" style="min-width: 70%;">{{ collect([$session->leadFacilitator1?->name, $session->leadFacilitator2?->name])->filter()->implode(' - ') }}</span></div>
         <div>عدد اليافعين: <span class="dotted">{{ $stats['total_attendees'] }}</span> ( الاناث: <span class="dotted">{{ $stats['female_count'] }}</span> / الذكور: <span class="dotted">{{ $stats['male_count'] }}</span> )</div>
-        <div>نوع الاعاقات: <span class="dotted">{{ $stats['disabled_count'] > 0 ? "حركية ({$stats['disabilities_breakdown']['حركية']})، بصرية ({$stats['disabilities_breakdown']['بصرية']})" : 'لا توجد' }}</span></div>
+        @php
+            $disabilitySummary = collect($stats['disabilities_breakdown'] ?? [])
+                ->filter(fn ($cnt) => $cnt > 0)
+                ->map(fn ($cnt, $label) => "{$label} ({$cnt})")
+                ->implode('، ');
+        @endphp
+        <div>نوع الاعاقات: <span class="dotted">{{ $stats['disabled_count'] > 0 ? ($disabilitySummary ?: 'نعم') : 'لا توجد' }}</span></div>
         <div>النشاطات: <span class="dotted" style="min-width: 70%;">{{ !empty($report->selected_activities) ? implode('، ', array_slice($report->selected_activities, 0, 4)) : 'أنشطة حقيبة الابتكار' }}</span></div>
 
         <div class="grid-2" style="margin-top: 30px; font-weight: bold;">

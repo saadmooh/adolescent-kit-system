@@ -3,15 +3,20 @@
 @section('title', 'تعديل بيانات الجلسة - ' . $session->title)
 
 @section('content')
+@php
+    $assts = array_slice(array_pad(array_values($session->assistant_facilitators ?? []), 6, ''), 0, 6);
+    $facilitatorNamesList = $facilitators->pluck('name')->all();
+@endphp
 <div class="max-w-4xl mx-auto space-y-6" 
      x-data="{
         institutions: {{ $institutions->toJson() }},
         wilayasData: {{ json_encode($wilayasData, JSON_UNESCAPED_UNICODE) }},
-        selectedInstId: '{{ $session->institution_id }}',
-        selectedWilaya: '{{ $session->wilaya }}',
-        selectedMunicipality: '{{ $session->municipality }}',
-        lead1: '{{ $session->lead_facilitator_1_id }}',
-        lead2: '{{ $session->lead_facilitator_2_id }}',
+        selectedInstId: @js((string) old('institution_id', $session->institution_id)),
+        selectedWilaya: @js(old('wilaya', $session->wilaya)),
+        selectedMunicipality: @js(old('municipality', $session->municipality)),
+        lead1: @js((string) old('lead_facilitator_1_id', $session->lead_facilitator_1_id)),
+        lead2: @js((string) old('lead_facilitator_2_id', $session->lead_facilitator_2_id)),
+        assistants: @js(array_slice(array_pad(old('assistant_facilitators', $assts), 6, ''), 0, 6)),
         
         onInstitutionChange() {
             const inst = this.institutions.find(i => i.id == this.selectedInstId);
@@ -105,6 +110,9 @@
                 <div>
                     <label class="block font-bold text-unicef-dark mb-1">البلدية * (مفلترة تلقائياً حسب الولاية)</label>
                     <select name="municipality" x-model="selectedMunicipality" required class="w-full p-2.5 text-xs">
+                        <template x-if="selectedMunicipality && !(wilayasData[selectedWilaya] || []).includes(selectedMunicipality)">
+                            <option :value="selectedMunicipality" x-text="selectedMunicipality" selected></option>
+                        </template>
                         <template x-for="m in (wilayasData[selectedWilaya] || [])" :key="m">
                             <option :value="m" x-text="m" :selected="m === selectedMunicipality"></option>
                         </template>
@@ -124,9 +132,11 @@
                 <h2 class="font-black text-sm text-unicef-dark uppercase">
                     2. طاقم الميسرين والمساعدين
                 </h2>
-                <a href="{{ route('admin.dashboard') }}#facilitators-section" target="_blank" class="text-[11px] font-bold text-unicef-dark underline hover:bg-unicef-dark hover:text-white px-1">
+                @if(Auth::user()->hasPermission('users.view'))
+                <a href="{{ route('dashboard') }}#facilitators-section" target="_blank" class="text-[11px] font-bold text-unicef-dark underline hover:bg-unicef-dark hover:text-white px-1">
                     [ + ] إدارة قائمة الميسرين
                 </a>
+                @endif
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -159,17 +169,20 @@
                     <label class="block font-bold text-unicef-dark">الميسرين المساعدين (قوائم منسدلة من 1 إلى 6 كالمعتمد في النموذج الرسمي):</label>
                     <span class="text-[10px] text-neutral-500 font-mono">اختيار من قائمة الميسرين المعتمدين</span>
                 </div>
-                @php $assts = $session->assistant_facilitators ?? []; @endphp
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     @for($i = 0; $i < 6; $i++)
                         @php $currentVal = $assts[$i] ?? ''; @endphp
                         <div>
                             <label class="block text-[11px] font-bold text-neutral-700 mb-0.5">المساعد {{ $i + 1 }}:</label>
-                            <select name="assistant_facilitators[]" class="w-full p-2 text-xs">
+                            <select name="assistant_facilitators[]" x-model="assistants[{{ $i }}]" class="w-full p-2 text-xs">
                                 <option value="">— اختر مساعد {{ $i + 1 }} (اختياري) —</option>
+                                @if($currentVal && !in_array($currentVal, $facilitatorNamesList, true))
+                                    <option value="{{ $currentVal }}">{{ $currentVal }} (مسجّل مسبقاً)</option>
+                                @endif
                                 @foreach($facilitators as $f)
-                                    <option value="{{ $f->name }}" {{ $currentVal === $f->name ? 'selected' : '' }} :disabled="lead1 == '{{ $f->id }}' || lead2 == '{{ $f->id }}'">
-                                        {{ $f->name }} @if($f->role === 'assistant') [مساعد] @elseif($f->role === 'admin') [مدير] @else [ميسر] @endif
+                                    <option value="{{ $f->name }}"
+                                        :disabled="lead1 == '{{ $f->id }}' || lead2 == '{{ $f->id }}' || assistants.some((a, idx) => idx !== {{ $i }} && a === @js($f->name))">
+                                        {{ $f->name }} @if($f->role === 'assistant') [مساعد] @elseif($f->role === 'admin') [مدير] @else [{{ $f->roleName() }}] @endif
                                     </option>
                                 @endforeach
                             </select>
@@ -201,12 +214,21 @@
 
                 <div>
                     <label class="block font-bold text-unicef-dark mb-1">حالة الجلسة والاعتماد *</label>
-                    <select name="status" required class="w-full p-2.5 text-xs font-bold">
-                        <option value="draft" {{ $session->status === 'draft' ? 'selected' : '' }}>مسودة أولية (Draft)</option>
-                        <option value="ongoing" {{ $session->status === 'ongoing' ? 'selected' : '' }}>جارية ميدانياً (Ongoing)</option>
-                        <option value="completed" {{ $session->status === 'completed' ? 'selected' : '' }}>مكتملة وبانتظار الاعتماد (Completed)</option>
-                        <option value="approved" {{ $session->status === 'approved' ? 'selected' : '' }}>معتمدة رسمياً (Approved)</option>
-                    </select>
+                    @php $canApprove = Auth::user()->hasPermission('sessions.approve'); @endphp
+                    @if(!$canApprove && $session->status === 'approved')
+                        <div class="p-2.5 text-xs font-bold bg-unicef-light border border-unicef-blue text-unicef-dark">
+                            ✓ معتمدة رسمياً (مقفلة إدارياً)
+                        </div>
+                    @else
+                        <select name="status" required class="w-full p-2.5 text-xs font-bold">
+                            <option value="draft" @selected(old('status', $session->status) === 'draft')>مسودة أولية (Draft)</option>
+                            <option value="ongoing" @selected(old('status', $session->status) === 'ongoing')>جارية ميدانياً (Ongoing)</option>
+                            <option value="completed" @selected(old('status', $session->status) === 'completed')>مكتملة وبانتظار الاعتماد (Completed)</option>
+                            @if($canApprove)
+                                <option value="approved" @selected(old('status', $session->status) === 'approved')>معتمدة رسمياً (Approved)</option>
+                            @endif
+                        </select>
+                    @endif
                 </div>
             </div>
         </div>

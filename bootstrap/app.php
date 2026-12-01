@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -17,10 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
             SecurityHeaders::class,
+            EnsureActiveUser::class,
         ]);
 
         $middleware->alias([
-            'admin' => EnsureAdmin::class,
             'permission' => EnsurePermission::class,
         ]);
 

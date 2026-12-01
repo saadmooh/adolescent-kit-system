@@ -50,7 +50,7 @@ class Beneficiary extends Model
     public function getAgeAtDate(?Carbon $date = null): int
     {
         $targetDate = $date ?? Carbon::now();
-        return (int) $this->birth_date->diffInYears($targetDate);
+        return max(0, (int) $this->birth_date->diffInYears($targetDate, false));
     }
 
     /**

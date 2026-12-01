@@ -23,17 +23,11 @@ Route::get('/', function () {
 // ==========================================
 $loginPath = config('app.admin_login_path', 'sys-access-auth-8492');
 
-// مسار الدخول والتسجيل عبر الرابط المخصص
+// مسار الدخول والتسجيل عبر الرابط المخصص فقط
 Route::get($loginPath, [AuthController::class, 'showLoginForm'])->name('login');
 Route::post($loginPath, [AuthController::class, 'login'])->name('login.post');
 Route::get($loginPath . '/register', [AuthController::class, 'showRegisterForm'])->name('register');
 Route::post($loginPath . '/register', [AuthController::class, 'register'])->name('register.post');
-
-// مسارات مباشرة متوافقة
-Route::get('login', [AuthController::class, 'showLoginForm'])->name('login.direct');
-Route::post('login', [AuthController::class, 'login'])->name('login.direct.post');
-Route::get('register', [AuthController::class, 'showRegisterForm'])->name('register.direct');
-Route::post('register', [AuthController::class, 'register'])->name('register.direct.post');
 
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 

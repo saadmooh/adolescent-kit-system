@@ -16,15 +16,21 @@
         </div>
 
         <div class="flex items-center flex-wrap gap-2">
+            @if(Auth::user()->hasPermission('sessions.edit'))
             <a href="{{ route('portal.sessions.edit', $session) }}" class="px-3.5 py-2 bg-unicef-darkBlue text-white border border-white hover:bg-white hover:text-unicef-dark text-xs font-bold transition">
                 ✏️ تعديل بيانات الجلسة
             </a>
+            @endif
+            @if(Auth::user()->hasPermission('attendance.view'))
             <a href="{{ route('portal.sessions.attendance', $session) }}" class="px-4 py-2 bg-white text-unicef-dark hover:bg-neutral-200 border-2 border-white text-xs font-bold transition">
                 كشف الحضور ({{ $stats['total_attendees'] }} حاضر)
             </a>
+            @endif
+            @if(Auth::user()->hasPermission('exports.print'))
             <a href="{{ route('sessions.print.report', $session) }}" target="_blank" class="px-4 py-2 border border-white text-white hover:bg-white hover:text-unicef-dark text-xs font-bold transition">
                 🖨️ طباعة التقرير الرسمي
             </a>
+            @endif
         </div>
     </div>
 
@@ -152,6 +158,11 @@
                         @endif
                     @endforeach
                 </div>
+                @if(($stats['age_distribution']['أخرى'] ?? 0) > 0)
+                    <div class="bg-amber-50 border-t border-unicef-dark px-3 py-1.5 text-xs font-bold text-amber-800">
+                        فئات عمرية خارج النطاق (أقل من 10 أو أكبر من 19): <span class="font-mono">{{ $stats['age_distribution']['أخرى'] }}</span>
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -288,6 +299,7 @@
             </div>
         </div>
 
+        @if(Auth::user()->hasPermission('reports.manage'))
         <div class="flex items-center justify-between gap-3 mt-6 bg-white p-4 border-2 border-unicef-dark shadow-[6px_6px_0px_0px_rgba(0,47,108,1)]">
             <div>
                 <span x-show="isDirty" style="display: none;" class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-400 px-3 py-1.5 inline-block">
@@ -298,6 +310,7 @@
                 [ ✓ ] حفظ بيانات التقرير الميداني
             </button>
         </div>
+        @endif
     </form>
 
     <!-- 6. قائمة التوثيق الإعلامي الإلزامية الحادة -->
@@ -352,6 +365,7 @@
                         @endif
                     </div>
 
+                    @if(Auth::user()->hasPermission('media.upload'))
                     <div>
                         @if($existingMedia)
                             <form action="{{ route('media.destroy', $existingMedia) }}" method="POST" onsubmit="return confirm('هل تريد بالتأكيد حذف واستبدال هذا المرفق؟')">
@@ -370,6 +384,7 @@
                             </form>
                         @endif
                     </div>
+                    @endif
                 </div>
             @endforeach
         </div>

@@ -20,10 +20,20 @@ class ActivityReportController extends Controller
     {
         $this->authorizeSessionAccess($session);
 
-        $report = $session->activityReport;
+        $report = $session->activityReport ?? ActivityReport::create([
+            'training_session_id' => $session->id,
+            'host_contact_name' => $session->institution?->contact_person_name,
+            'host_contact_title' => $session->institution?->contact_person_title,
+            'host_contact_email' => $session->institution?->contact_person_email,
+            'host_contact_phone' => $session->institution?->contact_person_phone,
+            'host_wilaya' => $session->wilaya,
+            'rapporteur_id' => $session->lead_facilitator_1_id,
+            'rapporteur_wilaya' => $session->wilaya,
+            'rapporteur_date' => $session->session_date,
+        ]);
 
-        // المعلومات الأساسية (الميسرون وجهة الاتصال والولاية والتواريخ) مشتقة من الجلسة والمؤسسة
-        // ولا تُعدَّل من هذا النموذج، لذا تُستبعد من التحقق لمنع تجاوزها عبر طلب مزيف.
+        // المعلومات الأساسية (الميسرون وجهة الاتصال) مشتقة من الجلسة والمؤسسة،
+        // بينما تُحفظ بيانات المقرر القابلة للتعديل في النموذج.
         $validated = $request->validate([
             'selected_activities' => 'nullable|array',
             'selected_competencies' => 'nullable|array',
@@ -35,7 +45,12 @@ class ActivityReportController extends Controller
             'attendance_notes' => 'nullable|string',
             'general_remarks' => 'nullable|string',
             'recommendations' => 'nullable|string',
+            'rapporteur_wilaya' => 'nullable|string|max:100',
+            'rapporteur_date' => 'nullable|date',
         ]);
+
+        $validated['selected_activities'] = $validated['selected_activities'] ?? [];
+        $validated['selected_competencies'] = $validated['selected_competencies'] ?? [];
 
         $report->update($validated);
 

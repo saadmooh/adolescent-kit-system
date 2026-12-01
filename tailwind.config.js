@@ -11,6 +11,18 @@ export default {
                 sans: ['Cairo', 'Tajawal', 'sans-serif'],
             },
             colors: {
+                unicef: {
+                    blue: '#1CABE2',
+                    darkBlue: '#374EA2',
+                    dark: '#002F6C',
+                    navy: '#002F6C',
+                    cyan: '#00AEEF',
+                    light: '#F0F9FE',
+                    yellow: '#FFC20E',
+                    green: '#00B589',
+                    red: '#E2231A',
+                    gray: '#5A6A80',
+                },
                 primary: {
                     50: '#eff6ff',
                     100: '#dbeafe',
@@ -27,7 +39,6 @@ export default {
         },
     },
     plugins: [
-        require('@tailwindcss/forms'),
         require('@tailwindcss/typography'),
     ],
 };
