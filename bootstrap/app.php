@@ -8,6 +8,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
 return Application::configure(basePath: dirname(__DIR__))
+    ->withProviders()
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
@@ -24,12 +25,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => EnsurePermission::class,
         ]);
 
-        // توجيه الزوار غير المسجلين: حظر مسارات الإدارة التجسسية بـ 404 وتوجيه الميسرين للدخول
+        // توجيه الزوار غير المسجلين: حظر مسارات API بـ 404 وتوجيه الباقي لبوابة الدخول
         $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
-            if ($request->is('admin*') || $request->is('api*')) {
+            if ($request->is('api*')) {
                 abort(404);
             }
-            return route('login');
+            return route('filament.admin.auth.login');
         });
     })
     ->withExceptions(function (Exceptions $exceptions) {

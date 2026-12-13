@@ -54,6 +54,26 @@ class ActivityReport extends Model
         'host_approval_date' => 'date',
     ];
 
+    /**
+     * جلب تقرير الجلسة أو إنشاء مسودة له تلقائياً
+     */
+    public static function ensureForSession(TrainingSession $session): self
+    {
+        return static::firstOrCreate(
+            ['training_session_id' => $session->id],
+            [
+                'host_contact_name' => $session->institution?->contact_person_name,
+                'host_contact_title' => $session->institution?->contact_person_title,
+                'host_contact_email' => $session->institution?->contact_person_email,
+                'host_contact_phone' => $session->institution?->contact_person_phone,
+                'host_wilaya' => $session->wilaya,
+                'rapporteur_id' => $session->lead_facilitator_1_id,
+                'rapporteur_wilaya' => $session->wilaya,
+                'rapporteur_date' => $session->session_date,
+            ]
+        );
+    }
+
     public function trainingSession()
     {
         return $this->belongsTo(TrainingSession::class);

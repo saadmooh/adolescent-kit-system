@@ -34,6 +34,9 @@ class RolesAndPermissionsSeeder extends Seeder
             // التقارير
             ['key' => 'reports.view',     'label' => 'عرض التقارير',            'group' => 'التقارير'],
             ['key' => 'reports.manage',   'label' => 'إدارة التقارير',          'group' => 'التقارير'],
+            // المرجعيات
+            ['key' => 'institutions.manage','label' => 'إدارة المؤسسات',          'group' => 'المرجعيات'],
+            ['key' => 'catalog.manage',     'label' => 'إدارة بنك الأنشطة والكفايات', 'group' => 'المرجعيات'],
             // الوسائط والتصدير
             ['key' => 'media.upload',     'label' => 'رفع الوسائط',             'group' => 'الوسائط'],
             ['key' => 'exports.print',    'label' => 'طباعة وتصدير',            'group' => 'التصدير'],

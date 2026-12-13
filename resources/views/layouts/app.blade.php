@@ -111,7 +111,7 @@
     <div class="md:hidden bg-unicef-dark text-white p-2 flex justify-around text-xs font-bold no-print border-b border-unicef-blue">
         <a href="{{ route('dashboard') }}" class="py-1 px-2 {{ request()->routeIs('dashboard') ? 'bg-unicef-blue text-white' : 'text-unicef-light' }}">اللوحة الموحّدة</a>
         @if(Auth::user()->hasPermission('roles.manage'))
-        <a href="{{ route('admin.roles.index') }}" class="py-1 px-2 {{ request()->routeIs('admin.roles*') ? 'bg-unicef-blue text-white' : 'text-unicef-light' }}">الأدوار</a>
+        <a href="{{ route('filament.admin.resources.roles.index') }}" class="py-1 px-2 text-unicef-light">الأدوار</a>
         @endif
     </div>
     @endauth

@@ -2,14 +2,30 @@
 
 namespace App\Models;
 
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser, HasName
 {
     use HasFactory, Notifiable;
+
+    /**
+     * الدخول إلى لوحة Filament مشروط باعتماد الحساب وتفعيله من الإدارة
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isApproved();
+    }
+
+    public function getFilamentName(): string
+    {
+        return $this->name;
+    }
 
     protected $fillable = [
         'name',
