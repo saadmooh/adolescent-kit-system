@@ -3,12 +3,26 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DataPortalController;
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\SurveyController;
 use Illuminate\Support\Facades\Route;
 
 // الصفحة الرئيسية (متاحة للجميع)
 Route::get('/', function () {
     return view('home');
 })->name('home');
+
+// ==========================================
+// استبيان جمع البيانات — ولاية أدرار
+// ==========================================
+Route::get('/survey', [SurveyController::class, 'index'])->name('survey.index');
+Route::post('/survey', [SurveyController::class, 'store'])
+    ->middleware('throttle:30,1')
+    ->name('survey.store');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/survey/results', [SurveyController::class, 'results'])->name('survey.results');
+    Route::get('/survey/export', [SurveyController::class, 'exportCsv'])->name('survey.export');
+});
 
 // ==========================================
 // مصادقة الدخول والتسجيل (مع شرط موافقة المدير)
