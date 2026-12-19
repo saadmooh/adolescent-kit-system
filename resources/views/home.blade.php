@@ -26,6 +26,26 @@
                 <p class="text-sm sm:text-lg text-neutral-200 font-medium leading-relaxed">
                     مساحات آمنة وأدوات إبداعية لتمكين الفتيات والفتيان من سن 10 إلى 18+ سنة.
                 </p>
+
+                <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
+                    @auth
+                        @if(Auth::user()->hasPermission('data.view'))
+                            <a href="{{ route('data.index') }}"
+                               class="px-5 py-2.5 bg-unicef-blue text-white font-bold text-xs sm:text-sm border-2 border-unicef-yellow hover:bg-[#0E9BD3] transition shadow-[4px_4px_0px_0px_rgba(0,47,108,1)]">
+                                📊 عرض البيانات والتقارير
+                            </a>
+                        @endif
+                        <a href="{{ route('filament.admin.pages.dashboard') }}"
+                           class="px-5 py-2.5 bg-white text-unicef-dark font-bold text-xs sm:text-sm border-2 border-unicef-dark hover:bg-neutral-200 transition shadow-[4px_4px_0px_0px_rgba(0,47,108,1)]">
+                            ⚙️ لوحة التحكم
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}"
+                           class="px-5 py-2.5 bg-unicef-blue text-white font-bold text-xs sm:text-sm border-2 border-unicef-yellow hover:bg-[#0E9BD3] transition shadow-[4px_4px_0px_0px_rgba(0,47,108,1)]">
+                            تسجيل الدخول لعرض البيانات
+                        </a>
+                    @endauth
+                </div>
             </div>
         </div>
     </section>

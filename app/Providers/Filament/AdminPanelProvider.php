@@ -8,10 +8,12 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -31,7 +33,10 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('حقيبة الابتكار والتعبير لليافعين')
-            ->font('Cairo')
+            ->font(
+                'Cairo, Tajawal',
+                url: 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap',
+            )
             ->maxContentWidth('full')
             ->sidebarCollapsibleOnDesktop()
             ->colors([
@@ -42,10 +47,26 @@ class AdminPanelProvider extends PanelProvider
                 'الإدارة',
                 'المرجعيات',
             ])
+            ->navigationItems([
+                NavigationItem::make('بوابة عرض البيانات')
+                    ->url(fn (): string => route('data.index'))
+                    ->icon(Heroicon::OutlinedEye)
+                    ->visible(fn (): bool => auth()->user()?->hasPermission('data.view') ?? false)
+                    ->sort(99),
+            ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): HtmlString => new HtmlString(<<<'HTML'
 <style>
+    :root {
+        --font-sans: 'Cairo', 'Tajawal', sans-serif;
+    }
+
+    body,
+    .fi-body {
+        font-family: 'Cairo', 'Tajawal', sans-serif !important;
+    }
+
     /* إزالة سهم المتصفح المزدوج وإخفاء picker-icon في Chromium الحديث */
     select.fi-select-input {
         -webkit-appearance: none !important;

@@ -14,8 +14,9 @@ class RolesAndPermissionsSeeder extends Seeder
     public function run(): void
     {
         $permissions = [
-            // الإحصائيات
-            ['key' => 'stats.view',       'label' => 'عرض الإحصائيات',          'group' => 'الإحصائيات'],
+            // الإحصائيات وبوابة البيانات
+            ['key' => 'stats.view',       'label' => 'عرض الإحصائيات',                        'group' => 'الإحصائيات'],
+            ['key' => 'data.view',        'label' => 'عرض بوابة البيانات (خارج لوحة التحكم)', 'group' => 'الإحصائيات'],
             // المستخدمون
             ['key' => 'users.view',       'label' => 'عرض قائمة المستخدمين',    'group' => 'المستخدمون'],
             ['key' => 'users.approve',    'label' => 'اعتماد طلبات التسجيل',     'group' => 'المستخدمون'],
@@ -79,6 +80,21 @@ class RolesAndPermissionsSeeder extends Seeder
             Permission::whereIn('key', [
                 'attendance.view', 'attendance.manage',
                 'reports.view', 'reports.manage',
+                'exports.print',
+            ])->pluck('id')
+        );
+        // الدور 4: المسيّر — عرض ومتابعة البيانات والتقارير دون الدخول للوحة التحكم
+        $manager = Role::firstOrCreate(
+            ['slug' => 'manager'],
+            ['name' => 'المسيّر', 'is_builtin' => true, 'description' => 'عرض ومتابعة البيانات والإحصائيات والتقارير خارج لوحة التحكم']
+        );
+        $manager->permissions()->sync(
+            Permission::whereIn('key', [
+                'data.view',
+                'stats.view',
+                'sessions.view_all',
+                'attendance.view',
+                'reports.view',
                 'exports.print',
             ])->pluck('id')
         );

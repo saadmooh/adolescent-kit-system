@@ -15,7 +15,9 @@ class AuthController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return Auth::user()->hasPermission('data.view')
+                ? redirect()->route('data.index')
+                : redirect()->route('dashboard');
         }
 
         return view('auth.login');
@@ -24,7 +26,9 @@ class AuthController extends Controller
     public function showRegisterForm()
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return Auth::user()->hasPermission('data.view')
+                ? redirect()->route('data.index')
+                : redirect()->route('dashboard');
         }
 
         $wilayasData = ReportAggregationService::WILAYAS_DATA;
@@ -121,8 +125,10 @@ class AuthController extends Controller
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
-            // اللوحة الموحّدة واحدة للجميع — الأقسام تظهر حسب صلاحيات الدور
-            return redirect()->intended(route('dashboard'))
+            // توجيه المسيّر والمدير إلى بوابة عرض البيانات، والميسر إلى لوحة التحكم
+            $targetRoute = $user->hasPermission('data.view') ? route('data.index') : route('dashboard');
+
+            return redirect()->intended($targetRoute)
                 ->with('success', "أهلاً بك: {$user->name} — دورك الحالي: {$user->roleName()}");
         }
 

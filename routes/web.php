@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DataPortalController;
 use App\Http\Controllers\ExportController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,11 +23,19 @@ Route::post($loginPath . '/register', [AuthController::class, 'register'])->name
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
 // ==========================================
-// تحويل اللوحة الموحّدة والمسارات القديمة إلى لوحة Filament (/admin)
+// بوابة عرض البيانات المباشرة (للمسيّر والمدير دون الدخول للوحة التحكم)
 // ==========================================
+Route::middleware(['auth', 'permission:data.view'])->group(function () {
+    Route::get('/data', [DataPortalController::class, 'index'])->name('data.index');
+    Route::get('/data/sessions/{session}', [DataPortalController::class, 'show'])->name('data.sessions.show');
+});
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', fn () => redirect()->route('filament.admin.pages.dashboard'))->name('dashboard');
-    Route::get('/portal', fn () => redirect()->route('filament.admin.pages.dashboard'))->name('portal.dashboard');
+    Route::get('/portal', fn () => auth()->user()?->hasPermission('data.view')
+        ? redirect()->route('data.index')
+        : redirect()->route('filament.admin.pages.dashboard')
+    )->name('portal.dashboard');
 });
 
 // ==========================================

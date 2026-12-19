@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name', 'نظام حقيبة الابتكار والتعبير لليافعين') }} - @yield('title', 'الرئيسية')</title>
     
-    <!-- خط القاهرة -->
+    <!-- خط القاهرة وتجوال -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
     
     <!-- أصول Tailwind CSS و Alpine.js المبنية محلياً -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
         body {
-            font-family: 'Cairo', sans-serif;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
             background-color: #F0F9FE;
             color: #002F6C;
             letter-spacing: -0.01em;
@@ -61,16 +61,31 @@
             <div class="flex items-center justify-between h-16">
                 
                 <!-- الشعار -->
-                <div class="flex items-center gap-4">
-                    <a href="{{ Auth::check() ? route('dashboard') : route('home') }}" class="flex items-center gap-3">
+                <div class="flex items-center gap-6">
+                    <a href="{{ Auth::check() ? (Auth::user()->hasPermission('data.view') ? route('data.index') : route('dashboard')) : route('home') }}" class="flex items-center gap-3">
                         <div class="w-10 h-10 bg-unicef-blue text-white font-black text-lg flex items-center justify-center shadow-sm border-2 border-unicef-yellow">
                             KIT
                         </div>
-                        <div>
-                            <div class="font-black text-sm tracking-wide text-white">حقيبة الابتكار والتعبير لليافعين</div>
-                            <div class="text-[10px] text-cyan-200 font-mono">منظومة المتابعة والتقييم M&E &bull; UNICEF</div>
+                        <div class="min-w-0">
+                            <div class="font-black text-xs sm:text-sm tracking-wide text-white truncate">حقيبة الابتكار والتعبير لليافعين</div>
+                            <div class="text-[10px] text-cyan-200 font-mono whitespace-nowrap">منظومة المتابعة والتقييم M&E &bull; UNICEF</div>
                         </div>
                     </a>
+
+                    @auth
+                        <nav class="hidden md:flex items-center gap-2 text-xs font-bold">
+                            @if(Auth::user()->hasPermission('data.view'))
+                                <a href="{{ route('data.index') }}"
+                                   class="px-3 py-1.5 border {{ request()->routeIs('data.*') ? 'bg-unicef-blue border-unicef-yellow text-white' : 'border-white/25 text-white/90 hover:bg-white/10' }} transition">
+                                    عرض البيانات
+                                </a>
+                            @endif
+                            <a href="{{ route('filament.admin.pages.dashboard') }}"
+                               class="px-3 py-1.5 border border-white/25 text-white/90 hover:bg-white/10 transition">
+                                لوحة التحكم
+                            </a>
+                        </nav>
+                    @endauth
                 </div>
 
                 <!-- بيانات المستخدم وخروج -->
@@ -109,10 +124,10 @@
     <!-- شريط الجوال (للمسجلين فقط) -->
     @auth
     <div class="md:hidden bg-unicef-dark text-white p-2 flex justify-around text-xs font-bold no-print border-b border-unicef-blue">
-        <a href="{{ route('dashboard') }}" class="py-1 px-2 {{ request()->routeIs('dashboard') ? 'bg-unicef-blue text-white' : 'text-unicef-light' }}">اللوحة الموحّدة</a>
-        @if(Auth::user()->hasPermission('roles.manage'))
-        <a href="{{ route('filament.admin.resources.roles.index') }}" class="py-1 px-2 text-unicef-light">الأدوار</a>
+        @if(Auth::user()->hasPermission('data.view'))
+            <a href="{{ route('data.index') }}" class="py-1 px-2 {{ request()->routeIs('data.*') ? 'bg-unicef-blue text-white' : 'text-unicef-light' }}">عرض البيانات</a>
         @endif
+        <a href="{{ route('filament.admin.pages.dashboard') }}" class="py-1 px-2 text-unicef-light">لوحة التحكم</a>
     </div>
     @endauth
 
