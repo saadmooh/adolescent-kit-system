@@ -24,7 +24,7 @@
     <header class="bg-gradient-to-l from-teal-950 via-teal-900 to-teal-800 text-white shadow-md">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
             <div>
-                <p class="text-xs font-semibold text-amber-300">لوحة متابعة آراء المواطنين حول الانتخابات المحلية والتشريعية الأخيرة</p>
+                <p class="text-xs font-semibold text-amber-300">لوحة متابعة آراء الزملاء حول الانتخابات المحلية والتشريعية الأخيرة</p>
                 <h1 class="text-xl font-black">نتائج استبيان ولاية أدرار</h1>
             </div>
 
