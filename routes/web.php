@@ -24,6 +24,7 @@ Route::post('/survey', [SurveyController::class, 'store'])
 // رابط سري معقد لعرض النتائج وتصديرها دون تسجيل دخول
 Route::get("/survey/{$surveyResultsPath}", [SurveyController::class, 'results'])->name('survey.results');
 Route::get("/survey/{$surveyResultsPath}/export", [SurveyController::class, 'exportCsv'])->name('survey.export');
+Route::get("/survey/{$surveyResultsPath}/submissions/{response}", [SurveyController::class, 'show'])->name('survey.show');
 
 // ==========================================
 // مصادقة الدخول والتسجيل (مع شرط موافقة المدير)

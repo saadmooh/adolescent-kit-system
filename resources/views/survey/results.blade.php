@@ -183,14 +183,21 @@
                             <th class="px-4 py-3">الدائرة</th>
                             <th class="px-4 py-3">الجنس</th>
                             <th class="px-4 py-3">العمر</th>
-                            <th class="px-4 py-3">الإجابات</th>
+                            <th class="px-4 py-3">مقتطف الإجابات</th>
                             <th class="px-4 py-3">التاريخ</th>
+                            <th class="px-4 py-3 text-center">التفاصيل</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-stone-100">
                         @forelse ($responses as $resp)
-                            <tr class="hover:bg-stone-50/70">
-                                <td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold text-teal-800">{{ $resp->reference_code }}</td>
+                            @php $detailUrl = route('survey.show', $resp); @endphp
+                            <tr onclick="window.open('{{ $detailUrl }}', '_blank', 'noopener,noreferrer')"
+                                class="cursor-pointer transition hover:bg-teal-50/50">
+                                <td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold text-teal-800">
+                                    <a href="{{ $detailUrl }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="hover:underline">
+                                        {{ $resp->reference_code }}
+                                    </a>
+                                </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-bold text-teal-950">{{ $resp->commune_name }}</td>
                                 <td class="whitespace-nowrap px-4 py-3 text-stone-500">{{ $resp->daira_name }}</td>
                                 <td class="whitespace-nowrap px-4 py-3 text-xs font-bold">
@@ -199,13 +206,13 @@
                                     </span>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-bold text-amber-700">{{ $resp->age }} سنة</td>
-                                <td class="min-w-[260px] px-4 py-3 text-xs text-stone-600">
+                                <td class="min-w-[240px] max-w-[340px] px-4 py-3 text-xs text-stone-600">
                                     @foreach ($questions as $q)
                                         @php $ans = $resp->answers[$q['key']] ?? null; @endphp
                                         @if (!empty($ans))
-                                            <div class="mb-1">
-                                                <span class="font-bold text-stone-800">{{ \Illuminate\Support\Str::limit($q['title'], 35) }}:</span>
-                                                <span>{{ is_array($ans) ? implode('، ', $ans) : $ans }}</span>
+                                            <div class="mb-1 truncate">
+                                                <span class="font-bold text-stone-800">{{ $q['title'] }}:</span>
+                                                <span>{{ \Illuminate\Support\Str::limit(is_array($ans) ? implode('، ', $ans) : $ans, 55) }}</span>
                                             </div>
                                         @endif
                                     @endforeach
@@ -213,10 +220,19 @@
                                 <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-stone-500" dir="ltr">
                                     {{ $resp->created_at?->format('Y-m-d H:i') }}
                                 </td>
+                                <td class="whitespace-nowrap px-4 py-3 text-center">
+                                    <a href="{{ $detailUrl }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       onclick="event.stopPropagation()"
+                                       class="inline-flex items-center gap-1 rounded-xl bg-teal-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-teal-800">
+                                        فتح
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-4 py-10 text-center text-sm text-stone-400">
+                                <td colspan="8" class="px-4 py-10 text-center text-sm text-stone-400">
                                     لا توجد مشاركات مطابقة حالياً.
                                 </td>
                             </tr>

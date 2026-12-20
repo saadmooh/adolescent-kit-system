@@ -280,6 +280,13 @@ class SurveyController extends Controller
         ));
     }
 
+    public function show(SurveyResponse $response): View
+    {
+        $questions = config('adrar_survey.questions', []);
+
+        return view('survey.show', compact('response', 'questions'));
+    }
+
     public function exportCsv(Request $request): StreamedResponse
     {
         $questions = config('adrar_survey.questions', []);
