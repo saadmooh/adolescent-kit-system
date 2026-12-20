@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\SurveyResponseSubmitted;
 use App\Models\SurveyResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -140,6 +143,20 @@ class SurveyController extends Controller
             'ip_address' => $request->ip(),
             'user_agent' => Str::limit((string) $request->userAgent(), 500, ''),
         ]);
+
+        // إرسال إشعار بالإجابات إلى البريد الإلكتروني المحدد دون تعطيل حفظ البيانات
+        $notifyEmail = trim((string) config('adrar_survey.notify_email', ''));
+        if ($notifyEmail !== '') {
+            try {
+                Mail::to($notifyEmail)->send(new SurveyResponseSubmitted($record, $questions));
+            } catch (\Throwable $e) {
+                Log::error('Failed to send survey notification email', [
+                    'reference_code' => $record->reference_code,
+                    'to' => $notifyEmail,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
