@@ -14,15 +14,16 @@ Route::get('/', function () {
 // ==========================================
 // استبيان جمع البيانات — ولاية أدرار
 // ==========================================
+$surveyResultsPath = trim((string) config('adrar_survey.results_path', 'r-906c2a930d113f0e1a8677e8cd833c91'), '/');
+
 Route::get('/survey', [SurveyController::class, 'index'])->name('survey.index');
 Route::post('/survey', [SurveyController::class, 'store'])
     ->middleware('throttle:30,1')
     ->name('survey.store');
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('/survey/results', [SurveyController::class, 'results'])->name('survey.results');
-    Route::get('/survey/export', [SurveyController::class, 'exportCsv'])->name('survey.export');
-});
+// رابط سري معقد لعرض النتائج وتصديرها دون تسجيل دخول
+Route::get("/survey/{$surveyResultsPath}", [SurveyController::class, 'results'])->name('survey.results');
+Route::get("/survey/{$surveyResultsPath}/export", [SurveyController::class, 'exportCsv'])->name('survey.export');
 
 // ==========================================
 // مصادقة الدخول والتسجيل (مع شرط موافقة المدير)

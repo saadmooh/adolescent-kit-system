@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>نتائج استبيان حركة البناء الوطني - ولاية أدرار</title>
     <link rel="icon" type="image/png" href="{{ asset('images/el_binaa_logo.png') }}">
 
