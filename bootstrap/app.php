@@ -30,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api*')) {
                 abort(404);
             }
+            if ($request->is('survey*')) {
+                return route('login');
+            }
             return route('filament.admin.auth.login');
         });
     })
