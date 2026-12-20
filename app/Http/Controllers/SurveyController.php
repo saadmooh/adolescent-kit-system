@@ -39,6 +39,11 @@ class SurveyController extends Controller
                 'string',
                 Rule::in($communes->pluck('code')->all()),
             ],
+            'gender' => [
+                'required',
+                'string',
+                Rule::in(['male', 'female']),
+            ],
             'age' => [
                 'required',
                 'integer',
@@ -50,12 +55,15 @@ class SurveyController extends Controller
 
         $attributes = [
             'commune_code' => 'البلدية',
+            'gender' => 'الجنس',
             'age' => 'العمر',
         ];
 
         $messages = [
             'commune_code.required' => 'يرجى اختيار البلدية من ولاية أدرار.',
             'commune_code.in' => 'البلدية المختارة غير صالحة ضمن بلديات ولاية أدرار.',
+            'gender.required' => 'يرجى اختيار الجنس (ذكر أو أنثى).',
+            'gender.in' => 'القيمة المختارة للجنس غير صالحة.',
             'age.required' => 'يرجى إدخال العمر.',
             'age.integer' => 'يجب أن يكون العمر رقماً صحيحاً.',
             'age.min' => "يجب أن لا يقل العمر عن {$ageMin} سنوات.",
@@ -127,6 +135,7 @@ class SurveyController extends Controller
             'commune_name' => $commune['name'],
             'daira_name' => $commune['daira'],
             'age' => (int) $validated['age'],
+            'gender' => $validated['gender'],
             'answers' => $cleanAnswers,
             'ip_address' => $request->ip(),
             'user_agent' => Str::limit((string) $request->userAgent(), 500, ''),
@@ -140,6 +149,8 @@ class SurveyController extends Controller
                 'commune_name' => $record->commune_name,
                 'daira_name' => $record->daira_name,
                 'age' => $record->age,
+                'gender' => $record->gender,
+                'gender_label' => $record->gender_label,
                 'submitted_at' => $record->created_at?->format('Y-m-d H:i'),
             ], 201);
         }
@@ -165,6 +176,8 @@ class SurveyController extends Controller
         $totalResponses = (clone $query)->count();
         $averageAge = $totalResponses > 0 ? round((clone $query)->avg('age'), 1) : 0;
         $coveredCommunes = (clone $query)->distinct('commune_code')->count('commune_code');
+        $maleCount = (clone $query)->where('gender', 'male')->count();
+        $femaleCount = (clone $query)->where('gender', 'female')->count();
 
         $byCommune = (clone $query)
             ->select('commune_code', 'commune_name', 'daira_name', DB::raw('COUNT(*) as total'))
@@ -242,6 +255,8 @@ class SurveyController extends Controller
             'totalResponses',
             'averageAge',
             'coveredCommunes',
+            'maleCount',
+            'femaleCount',
             'byCommune',
             'questionStats',
             'responses'
@@ -268,7 +283,7 @@ class SurveyController extends Controller
             // UTF-8 BOM لكي تظهر العربية بشكل سليم في Microsoft Excel
             fwrite($handle, "\xEF\xBB\xBF");
 
-            $headerRow = ['الرقم المرجعي', 'البلدية', 'الدائرة', 'العمر', 'تاريخ الإرسال'];
+            $headerRow = ['الرقم المرجعي', 'البلدية', 'الدائرة', 'الجنس', 'العمر', 'تاريخ الإرسال'];
             foreach ($questions as $q) {
                 $headerRow[] = $q['title'];
             }
@@ -280,6 +295,7 @@ class SurveyController extends Controller
                         $row->reference_code,
                         $row->commune_name,
                         $row->daira_name,
+                        $row->gender_label,
                         $row->age,
                         $row->created_at?->format('Y-m-d H:i:s'),
                     ];

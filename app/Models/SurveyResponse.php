@@ -12,6 +12,7 @@ class SurveyResponse extends Model
         'commune_name',
         'daira_name',
         'age',
+        'gender',
         'answers',
         'ip_address',
         'user_agent',
@@ -21,6 +22,15 @@ class SurveyResponse extends Model
         'age' => 'integer',
         'answers' => 'array',
     ];
+
+    public function getGenderLabelAttribute(): string
+    {
+        return match ($this->gender) {
+            'male' => 'ذكر',
+            'female' => 'أنثى',
+            default => '—',
+        };
+    }
 
     public function getAgeGroupAttribute(): string
     {

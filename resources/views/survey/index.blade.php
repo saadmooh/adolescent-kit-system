@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>استبيان ولاية أدرار | منصة جمع البيانات</title>
+    <title>استبيان حركة البناء الوطني - ولاية أدرار</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/el_binaa_logo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,11 +71,10 @@
         <div class="relative mx-auto max-w-4xl px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
             <div class="flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-300/40 bg-white/10 text-amber-300 backdrop-blur-sm">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-                        </svg>
+                    <div class="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border-2 border-amber-300/60 bg-white p-1 shadow-lg shadow-black/20">
+                        <img src="{{ asset('images/el_binaa_logo.png') }}"
+                             alt="شعار حركة البناء الوطني"
+                             class="h-full w-full object-contain">
                     </div>
                 </div>
 
@@ -98,7 +98,7 @@
                     آراء محبي ومنخرطي حركة البناء الوطني بولاية أدرار في سيرورة العملية الانتخابية ونتائجها
                 </h1>
                 <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-teal-100/90 sm:text-base">
-                    اختر بلديتك من قائمة بلديات ولاية أدرار الـ 16 وأدخل عمرك، ثم شاركنا تعليقك في خانات
+                    اختر بلديتك من قائمة بلديات ولاية أدرار الـ 16 وحدّد الجنس وأدخل عمرك، ثم شاركنا تعليقك في خانات
                     الإيجابيات والسلبيات والملاحظات. تُحفظ إجاباتك مباشرة وبشكل آمن على خادمنا.
                 </p>
             </div>
@@ -260,6 +260,40 @@
                     <p x-show="errors.commune_code" x-text="errors.commune_code" class="text-xs font-bold text-rose-600"></p>
                 </div>
 
+                <!-- اختيار الجنس -->
+                <div class="mt-8 border-t border-stone-100 pt-7">
+                    <label class="text-sm font-bold text-teal-950">
+                        الجنس <span class="text-rose-500">*</span>
+                    </label>
+
+                    <div class="mt-3 grid grid-cols-2 gap-3">
+                        <button type="button"
+                                @click="selectGender('male')"
+                                class="flex items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 text-sm font-black transition active:scale-[0.98]"
+                                :class="gender === 'male'
+                                    ? 'border-teal-600 bg-teal-700 text-white shadow-md shadow-teal-700/20'
+                                    : 'border-stone-200 bg-stone-50/70 text-teal-950 hover:border-teal-400 hover:bg-teal-50/50'">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                            </svg>
+                            <span>ذكر</span>
+                        </button>
+
+                        <button type="button"
+                                @click="selectGender('female')"
+                                class="flex items-center justify-center gap-2.5 rounded-2xl border-2 px-4 py-3.5 text-sm font-black transition active:scale-[0.98]"
+                                :class="gender === 'female'
+                                    ? 'border-teal-600 bg-teal-700 text-white shadow-md shadow-teal-700/20'
+                                    : 'border-stone-200 bg-stone-50/70 text-teal-950 hover:border-teal-400 hover:bg-teal-50/50'">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                            </svg>
+                            <span>أنثى</span>
+                        </button>
+                    </div>
+                    <p x-show="errors.gender" x-text="errors.gender" class="mt-2 text-xs font-bold text-rose-600"></p>
+                </div>
+
                 <!-- إدخال العمر -->
                 <div class="mt-8 border-t border-stone-100 pt-7">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -337,6 +371,10 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
                             </svg>
                             <span x-text="selectedCommune ? selectedCommune.name : ''"></span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1 font-bold text-teal-900 shadow-sm">
+                            <span class="text-stone-400">الجنس:</span>
+                            <span x-text="genderLabel"></span>
                         </span>
                         <span class="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1 font-bold text-teal-900 shadow-sm">
                             <span class="text-stone-400">العمر:</span>
@@ -520,6 +558,10 @@
                             <p class="font-bold text-teal-950" x-text="receipt?.daira_name"></p>
                         </div>
                         <div>
+                            <p class="text-[11px] font-bold text-stone-400">الجنس</p>
+                            <p class="font-bold text-teal-950" x-text="receipt?.gender_label || '—'"></p>
+                        </div>
+                        <div>
                             <p class="text-[11px] font-bold text-stone-400">العمر</p>
                             <p class="font-bold text-teal-950" x-text="receipt?.age ? receipt.age + ' سنة' : ''"></p>
                         </div>
@@ -566,6 +608,7 @@
                 searchQuery: '',
                 selectedDaira: '',
                 communeCode: '',
+                gender: '',
                 age: '',
                 answers: initialAnswers,
 
@@ -598,9 +641,20 @@
                     return 'فئة 50 سنة فأكثر';
                 },
 
+                get genderLabel() {
+                    if (this.gender === 'male') return 'ذكر';
+                    if (this.gender === 'female') return 'أنثى';
+                    return '';
+                },
+
                 selectCommune(commune) {
                     this.communeCode = commune.code;
                     delete this.errors.commune_code;
+                },
+
+                selectGender(val) {
+                    this.gender = val;
+                    delete this.errors.gender;
                 },
 
                 stepAge(delta) {
@@ -638,6 +692,10 @@
 
                     if (!this.communeCode) {
                         this.errors.commune_code = 'يرجى اختيار البلدية من قائمة بلديات ولاية أدرار.';
+                    }
+
+                    if (!this.gender) {
+                        this.errors.gender = 'يرجى اختيار الجنس (ذكر أو أنثى).';
                     }
 
                     const a = Number(this.age);
@@ -700,6 +758,7 @@
                             },
                             body: JSON.stringify({
                                 commune_code: this.communeCode,
+                                gender: this.gender,
                                 age: Number(this.age),
                                 answers: this.answers,
                             }),
@@ -738,6 +797,7 @@
 
                 resetForm() {
                     this.communeCode = '';
+                    this.gender = '';
                     this.age = '';
                     this.searchQuery = '';
                     this.selectedDaira = '';

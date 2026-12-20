@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نتائج استبيان ولاية أدرار | لوحة الإحصائيات</title>
+    <title>نتائج استبيان حركة البناء الوطني - ولاية أدرار</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/el_binaa_logo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,9 +24,14 @@
 
     <header class="bg-gradient-to-l from-teal-950 via-teal-900 to-teal-800 text-white shadow-md">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
-            <div>
-                <p class="text-xs font-semibold text-amber-300">لوحة متابعة آراء محبي ومنخرطي حركة البناء الوطني بولاية أدرار في سيرورة العملية الانتخابية ونتائجها</p>
-                <h1 class="text-xl font-black">نتائج استبيان ولاية أدرار</h1>
+            <div class="flex items-center gap-3">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-300/60 bg-white p-1 shadow">
+                    <img src="{{ asset('images/el_binaa_logo.png') }}" alt="شعار حركة البناء الوطني" class="h-full w-full object-contain">
+                </div>
+                <div>
+                    <p class="text-xs font-semibold text-amber-300">لوحة متابعة آراء محبي ومنخرطي حركة البناء الوطني بولاية أدرار في سيرورة العملية الانتخابية ونتائجها</p>
+                    <h1 class="text-xl font-black">نتائج استبيان ولاية أدرار</h1>
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -60,7 +66,7 @@
         </form>
 
         <!-- بطاقات الإحصائيات السريعة -->
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-bold text-stone-500">إجمالي المشاركات</p>
                 <p class="mt-2 text-3xl font-black text-teal-900">{{ number_format($totalResponses) }}</p>
@@ -74,6 +80,13 @@
             <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-bold text-stone-500">البلديات المشاركة</p>
                 <p class="mt-2 text-3xl font-black text-emerald-700">{{ $coveredCommunes }} / 16</p>
+            </div>
+            <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+                <p class="text-xs font-bold text-stone-500">توزيع الجنس</p>
+                <div class="mt-2 flex items-center gap-4 text-sm font-black">
+                    <span class="text-teal-800">ذكر: {{ number_format($maleCount) }}</span>
+                    <span class="text-rose-700">أنثى: {{ number_format($femaleCount) }}</span>
+                </div>
             </div>
         </div>
 
@@ -167,6 +180,7 @@
                             <th class="px-4 py-3">الرقم المرجعي</th>
                             <th class="px-4 py-3">البلدية</th>
                             <th class="px-4 py-3">الدائرة</th>
+                            <th class="px-4 py-3">الجنس</th>
                             <th class="px-4 py-3">العمر</th>
                             <th class="px-4 py-3">الإجابات</th>
                             <th class="px-4 py-3">التاريخ</th>
@@ -178,6 +192,11 @@
                                 <td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-bold text-teal-800">{{ $resp->reference_code }}</td>
                                 <td class="whitespace-nowrap px-4 py-3 font-bold text-teal-950">{{ $resp->commune_name }}</td>
                                 <td class="whitespace-nowrap px-4 py-3 text-stone-500">{{ $resp->daira_name }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-xs font-bold">
+                                    <span class="rounded-full px-2.5 py-0.5 {{ $resp->gender === 'male' ? 'bg-teal-50 text-teal-800' : ($resp->gender === 'female' ? 'bg-rose-50 text-rose-700' : 'bg-stone-100 text-stone-500') }}">
+                                        {{ $resp->gender_label }}
+                                    </span>
+                                </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-bold text-amber-700">{{ $resp->age }} سنة</td>
                                 <td class="min-w-[260px] px-4 py-3 text-xs text-stone-600">
                                     @foreach ($questions as $q)
@@ -196,7 +215,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-4 py-10 text-center text-sm text-stone-400">
+                                <td colspan="7" class="px-4 py-10 text-center text-sm text-stone-400">
                                     لا توجد مشاركات مطابقة حالياً.
                                 </td>
                             </tr>
