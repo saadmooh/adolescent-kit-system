@@ -97,41 +97,54 @@
             </div>
         </section>
 
-        <!-- تفاصيل الإجابات الكاملة -->
-        <section class="mt-6 space-y-4">
-            <h2 class="text-lg font-black text-teal-950">نص الإجابات الكامل</h2>
+        <!-- تفاصيل الإجابات مجمعة حسب المحاور -->
+        @php
+            $groupedQuestions = collect($questions)->groupBy(fn ($q) => $q['section'] ?? 'الأسئلة');
+        @endphp
 
-            @foreach ($questions as $idx => $q)
-                @php
-                    $ans = $response->answers[$q['key']] ?? null;
-                    if (is_array($ans)) {
-                        $ans = implode('، ', $ans);
-                    }
-                    $ansText = trim((string) $ans);
-                    $accent = match ($q['key']) {
-                        'positives' => 'border-r-emerald-600 bg-emerald-50/20',
-                        'negatives' => 'border-r-rose-600 bg-rose-50/20',
-                        'notes' => 'border-r-teal-700 bg-teal-50/20',
-                        default => 'border-r-amber-500 bg-amber-50/20',
-                    };
-                    $badge = match ($q['key']) {
-                        'positives' => 'bg-emerald-100 text-emerald-800',
-                        'negatives' => 'bg-rose-100 text-rose-800',
-                        'notes' => 'bg-teal-100 text-teal-800',
-                        default => 'bg-amber-100 text-amber-800',
-                    };
-                @endphp
-                <div class="rounded-2xl border border-stone-200 border-r-4 bg-white p-6 shadow-sm {{ $accent }}">
-                    <div class="mb-3 flex items-center gap-2.5">
-                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black {{ $badge }}">{{ $idx + 1 }}</span>
-                        <h3 class="text-base font-black text-teal-950">{{ $q['title'] }}</h3>
+        <section class="mt-6 space-y-5">
+            @foreach ($groupedQuestions as $sectionName => $items)
+                <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+                    <div class="bg-gradient-to-l from-teal-900 to-teal-800 px-5 py-3 text-white">
+                        <h2 class="text-base font-black">{{ $sectionName }}</h2>
                     </div>
 
-                    @if ($ansText !== '')
-                        <p class="whitespace-pre-line text-sm leading-8 text-stone-800 sm:text-base">{{ $ansText }}</p>
-                    @else
-                        <p class="text-sm italic text-stone-400">— لم يتم إدخال نص في هذه الخانة —</p>
-                    @endif
+                    <div class="divide-y divide-stone-100">
+                        @foreach ($items as $q)
+                            @php
+                                $ans = $response->answers[$q['key']] ?? null;
+                                if (is_array($ans)) {
+                                    $ans = implode('، ', $ans);
+                                }
+                                $ansText = trim((string) $ans);
+                                $ratingClass = match ($ansText) {
+                                    'ممتاز' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                                    'جيد' => 'bg-teal-100 text-teal-800 border-teal-200',
+                                    'متوسط' => 'bg-amber-100 text-amber-800 border-amber-200',
+                                    'دون المتوسط' => 'bg-orange-100 text-orange-800 border-orange-200',
+                                    'غير مرض' => 'bg-rose-100 text-rose-800 border-rose-200',
+                                    default => 'bg-stone-100 text-stone-500 border-stone-200',
+                                };
+                            @endphp
+                            <div class="p-4 sm:p-5">
+                                @if ($q['type'] === 'text')
+                                    <h3 class="mb-2 text-sm font-black text-teal-950">{{ $q['title'] }}</h3>
+                                    @if ($ansText !== '')
+                                        <p class="whitespace-pre-line rounded-xl bg-stone-50 p-4 text-sm leading-8 text-stone-800">{{ $ansText }}</p>
+                                    @else
+                                        <p class="text-sm italic text-stone-400">— لم يتم إدخال إجابة —</p>
+                                    @endif
+                                @else
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
+                                        <span class="text-sm font-bold text-stone-800">{{ $q['title'] }}</span>
+                                        <span class="inline-flex shrink-0 rounded-full border px-3.5 py-1 text-xs font-black {{ $ratingClass }}">
+                                            {{ $ansText !== '' ? $ansText : '—' }}
+                                        </span>
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             @endforeach
         </section>

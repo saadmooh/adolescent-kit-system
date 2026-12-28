@@ -8,8 +8,7 @@
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#faf6f0;padding:24px 12px;">
         <tr>
             <td align="center">
-                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e7e5e4;">
-                    <!-- ترويسة -->
+                <table role="presentation" width="640" cellspacing="0" cellpadding="0" style="max-width:640px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e7e5e4;">
                     <tr>
                         <td style="background-color:#0b3b37;padding:22px 24px;color:#ffffff;text-align:right;">
                             <div style="font-size:12px;color:#fcd34d;font-weight:bold;margin-bottom:4px;">حركة البناء الوطني &bull; ولاية أدرار</div>
@@ -17,7 +16,6 @@
                         </td>
                     </tr>
 
-                    <!-- بيانات المشارك -->
                     <tr>
                         <td style="padding:20px 24px 8px;">
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="8" style="background-color:#f5f5f4;border-radius:12px;font-size:13px;">
@@ -45,31 +43,61 @@
                         </td>
                     </tr>
 
-                    <!-- الإجابات -->
+                    @php
+                        $grouped = collect($questions)->groupBy(fn ($q) => $q['section'] ?? 'الأسئلة');
+                    @endphp
+
                     <tr>
                         <td style="padding:12px 24px 20px;">
-                            <div style="font-size:15px;font-weight:bold;color:#0b3b37;margin-bottom:10px;">إجابات المشارك:</div>
-                            @foreach ($questions as $q)
-                                @php
-                                    $ans = $response->answers[$q['key']] ?? null;
-                                    if (is_array($ans)) {
-                                        $ans = implode('، ', $ans);
-                                    }
-                                    $ansText = trim((string) $ans);
-                                @endphp
-                                <div style="margin-bottom:12px;padding:12px 14px;border:1px solid #e7e5e4;border-right:4px solid {{ $q['key'] === 'positives' ? '#059669' : ($q['key'] === 'negatives' ? '#e11d48' : ($q['key'] === 'notes' ? '#0f766e' : '#d97706')) }};border-radius:10px;background-color:#ffffff;">
-                                    <div style="font-size:13px;font-weight:bold;color:#13312f;margin-bottom:6px;">{{ $q['title'] }}</div>
-                                    <div style="font-size:13px;line-height:1.7;color:#44403c;white-space:pre-line;">{{ $ansText !== '' ? $ansText : '— (لم يتم الإدخال)' }}</div>
+                            @foreach ($grouped as $sectionName => $items)
+                                <div style="margin-top:14px;border:1px solid #e7e5e4;border-radius:10px;overflow:hidden;">
+                                    <div style="background-color:#0f4c46;color:#ffffff;padding:8px 12px;font-size:13px;font-weight:bold;">
+                                        {{ $sectionName }}
+                                    </div>
+                                    <table role="presentation" width="100%" cellspacing="0" cellpadding="8" style="font-size:12px;border-collapse:collapse;">
+                                        @foreach ($items as $q)
+                                            @php
+                                                $ans = $response->answers[$q['key']] ?? null;
+                                                if (is_array($ans)) {
+                                                    $ans = implode('، ', $ans);
+                                                }
+                                                $ansText = trim((string) $ans);
+                                                $color = match ($ansText) {
+                                                    'ممتاز' => '#047857',
+                                                    'جيد' => '#0f766e',
+                                                    'متوسط' => '#b45309',
+                                                    'دون المتوسط' => '#c2410c',
+                                                    'غير مرض' => '#be123c',
+                                                    default => '#44403c',
+                                                };
+                                            @endphp
+                                            <tr style="border-top:1px solid #f5f5f4;">
+                                                @if ($q['type'] === 'text')
+                                                    <td colspan="2" style="padding:10px 12px;">
+                                                        <div style="font-weight:bold;color:#13312f;margin-bottom:4px;">{{ $q['title'] }}</div>
+                                                        <div style="color:#44403c;line-height:1.7;white-space:pre-line;">{{ $ansText !== '' ? $ansText : '— (لم يتم الإدخال)' }}</div>
+                                                    </td>
+                                                @else
+                                                    <td style="color:#292524;padding:8px 12px;">{{ $q['title'] }}</td>
+                                                    <td style="font-weight:bold;color:{{ $color }};white-space:nowrap;text-align:left;padding:8px 12px;">
+                                                        {{ $ansText !== '' ? $ansText : '—' }}
+                                                    </td>
+                                                @endif
+                                            </tr>
+                                        @endforeach
+                                    </table>
                                 </div>
                             @endforeach
                         </td>
                     </tr>
 
-                    <!-- زر لوحة النتائج -->
                     <tr>
                         <td style="padding:0 24px 24px;text-align:center;">
-                            <a href="{{ route('survey.results') }}" style="display:inline-block;background-color:#0f766e;color:#ffffff;text-decoration:none;padding:11px 24px;border-radius:10px;font-size:13px;font-weight:bold;">
-                                عرض جميع النتائج على السيرفر
+                            <a href="{{ route('survey.show', $response) }}" style="display:inline-block;background-color:#d97706;color:#ffffff;text-decoration:none;padding:11px 22px;border-radius:10px;font-size:13px;font-weight:bold;margin:4px;">
+                                فتح تفاصيل المشاركة
+                            </a>
+                            <a href="{{ route('survey.results') }}" style="display:inline-block;background-color:#0f766e;color:#ffffff;text-decoration:none;padding:11px 22px;border-radius:10px;font-size:13px;font-weight:bold;margin:4px;">
+                                عرض جميع النتائج
                             </a>
                         </td>
                     </tr>

@@ -117,53 +117,56 @@
             @endif
         </section>
 
-        <!-- ملخص الأسئلة -->
-        <section class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-            @foreach ($questionStats as $idx => $stat)
-                @php $q = $stat['question']; @endphp
-                <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-                    <div class="flex items-start gap-2.5">
-                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-100 text-xs font-black text-amber-800">{{ $idx + 1 }}</span>
-                        <h3 class="text-sm font-bold text-teal-950">{{ $q['title'] }}</h3>
+        <!-- ملخص الأسئلة مجمعة حسب المحاور -->
+        @php
+            $groupedStats = collect($questionStats)->groupBy(fn ($s) => $s['question']['section'] ?? 'الأسئلة');
+        @endphp
+        <section class="mt-8 space-y-6">
+            @foreach ($groupedStats as $sectionName => $sectionStats)
+                <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+                    <div class="bg-gradient-to-l from-teal-900 to-teal-800 px-5 py-3 text-white">
+                        <h2 class="text-base font-black">{{ $sectionName }}</h2>
                     </div>
 
-                    @if ($q['type'] === 'scale')
-                        <p class="mt-3 text-xs font-semibold text-stone-500">
-                            المتوسط: <strong class="text-base text-teal-800">{{ $stat['average'] ?? '—' }} / 5</strong>
-                            ({{ $stat['answered_count'] }} إجابة)
-                        </p>
-                        <div class="mt-3 space-y-2">
-                            @foreach ($stat['counts'] as $score => $count)
-                                @php $pct = $stat['answered_count'] > 0 ? round(($count / $stat['answered_count']) * 100) : 0; @endphp
-                                <div class="flex items-center gap-2 text-xs">
-                                    <span class="w-6 font-black text-teal-900">{{ $score }}</span>
-                                    <div class="h-2 flex-1 overflow-hidden rounded-full bg-stone-100">
-                                        <div class="h-full rounded-full bg-teal-600" style="width: {{ $pct }}%"></div>
+                    <div class="grid grid-cols-1 gap-4 p-5 md:grid-cols-2">
+                        @foreach ($sectionStats as $stat)
+                            @php $q = $stat['question']; @endphp
+                            <div class="rounded-xl border border-stone-100 bg-stone-50/50 p-4">
+                                <h3 class="text-sm font-bold text-teal-950">{{ $q['title'] }}</h3>
+
+                                @if (in_array($q['type'], ['single', 'multiple'], true))
+                                    <div class="mt-3 space-y-2">
+                                        @foreach ($stat['counts'] as $option => $count)
+                                            @php
+                                                $pct = $stat['answered_count'] > 0 ? round(($count / $stat['answered_count']) * 100) : 0;
+                                                $barColor = match ($option) {
+                                                    'ممتاز' => 'bg-emerald-600',
+                                                    'جيد' => 'bg-teal-600',
+                                                    'متوسط' => 'bg-amber-500',
+                                                    'دون المتوسط' => 'bg-orange-500',
+                                                    'غير مرض' => 'bg-rose-600',
+                                                    default => 'bg-teal-600',
+                                                };
+                                            @endphp
+                                            <div>
+                                                <div class="mb-1 flex justify-between text-xs">
+                                                    <span class="font-bold text-stone-700">{{ $option }}</span>
+                                                    <span class="font-bold text-teal-900">{{ $count }} ({{ $pct }}%)</span>
+                                                </div>
+                                                <div class="h-2 w-full overflow-hidden rounded-full bg-stone-200/70">
+                                                    <div class="h-full rounded-full {{ $barColor }}" style="width: {{ $pct }}%"></div>
+                                                </div>
+                                            </div>
+                                        @endforeach
                                     </div>
-                                    <span class="w-12 text-left text-stone-500">{{ $count }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    @elseif (in_array($q['type'], ['single', 'multiple'], true))
-                        <div class="mt-3 space-y-2.5">
-                            @foreach ($stat['counts'] as $option => $count)
-                                @php $pct = $stat['answered_count'] > 0 ? round(($count / $stat['answered_count']) * 100) : 0; @endphp
-                                <div>
-                                    <div class="mb-1 flex justify-between text-xs">
-                                        <span class="font-semibold text-stone-700">{{ $option }}</span>
-                                        <span class="font-bold text-teal-800">{{ $count }} ({{ $pct }}%)</span>
-                                    </div>
-                                    <div class="h-2 w-full overflow-hidden rounded-full bg-stone-100">
-                                        <div class="h-full rounded-full {{ $q['type'] === 'multiple' ? 'bg-amber-500' : 'bg-teal-600' }}" style="width: {{ $pct }}%"></div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @else
-                        <p class="mt-3 text-sm text-stone-500">
-                            عدد الإجابات النصية المكتوبة: <strong class="text-teal-900">{{ $stat['answered_count'] }}</strong>
-                        </p>
-                    @endif
+                                @else
+                                    <p class="mt-3 text-sm text-stone-500">
+                                        عدد الإجابات المكتوبة: <strong class="text-teal-900">{{ $stat['answered_count'] }}</strong>
+                                    </p>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             @endforeach
         </section>
@@ -206,16 +209,26 @@
                                     </span>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-bold text-amber-700">{{ $resp->age }} سنة</td>
-                                <td class="min-w-[240px] max-w-[340px] px-4 py-3 text-xs text-stone-600">
-                                    @foreach ($questions as $q)
-                                        @php $ans = $resp->answers[$q['key']] ?? null; @endphp
-                                        @if (!empty($ans))
-                                            <div class="mb-1 truncate">
-                                                <span class="font-bold text-stone-800">{{ $q['title'] }}:</span>
-                                                <span>{{ \Illuminate\Support\Str::limit(is_array($ans) ? implode('، ', $ans) : $ans, 55) }}</span>
-                                            </div>
-                                        @endif
-                                    @endforeach
+                                <td class="min-w-[220px] max-w-[320px] px-4 py-3 text-xs text-stone-600">
+                                    @php
+                                        $sat = $resp->answers['poll_satisfaction'] ?? null;
+                                        $lesson = trim((string) ($resp->answers['open_lesson_suggestion'] ?? ''));
+                                    @endphp
+                                    @if ($sat)
+                                        <div class="mb-1">
+                                            <span class="font-bold text-stone-800">الرضا العام:</span>
+                                            <span class="font-black text-teal-800">{{ $sat }}</span>
+                                        </div>
+                                    @endif
+                                    @if ($lesson !== '')
+                                        <div class="truncate">
+                                            <span class="font-bold text-stone-800">الدرس/الاقتراح:</span>
+                                            <span>{{ \Illuminate\Support\Str::limit($lesson, 55) }}</span>
+                                        </div>
+                                    @endif
+                                    @if (!$sat && $lesson === '')
+                                        <span class="text-stone-400">اضغط «فتح» لعرض كل الإجابات</span>
+                                    @endif
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-stone-500" dir="ltr">
                                     {{ $resp->created_at?->format('Y-m-d H:i') }}

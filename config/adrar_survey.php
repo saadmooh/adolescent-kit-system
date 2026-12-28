@@ -1,5 +1,13 @@
 <?php
 
+$ratingOptions = [
+    'ممتاز',
+    'جيد',
+    'متوسط',
+    'دون المتوسط',
+    'غير مرض',
+];
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -56,47 +64,237 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | أسئلة الاستبيان — آراء المشاركين حول الانتخابات المحلية والتشريعية الأخيرة
-    | الأنواع المدعومة: single (اختيار واحد), multiple (اختيار متعدد),
-    |                   scale (تقييم من 1 إلى 5), text (نص مفتوح)
+    | خيارات التقييم المعتمدة
+    |--------------------------------------------------------------------------
+    */
+    'rating_options' => $ratingOptions,
+
+    /*
+    |--------------------------------------------------------------------------
+    | أسئلة الاستبيان — 5 محاور (20 عنصراً) + سؤال أخير مفتوح
     |--------------------------------------------------------------------------
     */
     'questions' => [
+        // 1. التحضير والتنظيم
         [
-            'key' => 'positives',
-            'title' => 'الإيجابيات',
-            'description' => 'اذكر أبرز الجوانب الإيجابية التي لاحظتها في الانتخابات المحلية والتشريعية الأخيرة.',
-            'type' => 'text',
+            'key' => 'prep_plan_clarity',
+            'section' => '1. التحضير والتنظيم',
+            'title' => 'وضوح خطة الحركة الانتخابية قبل الانطلاق',
+            'description' => null,
+            'type' => 'single',
             'required' => true,
-            'placeholder' => 'اكتب هنا ما تراه من إيجابيات في الانتخابات المحلية والتشريعية الأخيرة...',
-            'badge' => 'positives',
+            'options' => $ratingOptions,
+            'is_rating' => true,
         ],
         [
-            'key' => 'negatives',
-            'title' => 'السلبيات',
-            'description' => 'اذكر أبرز السلبيات أو الصعوبات التي لاحظتها في الانتخابات المحلية والتشريعية الأخيرة.',
-            'type' => 'text',
+            'key' => 'prep_candidates_selection',
+            'section' => '1. التحضير والتنظيم',
+            'title' => 'اختيار المترشحين من حيث الكفاءة والقبول الشعبي',
+            'description' => null,
+            'type' => 'single',
             'required' => true,
-            'placeholder' => 'اكتب هنا ما تراه من سلبيات أو تحديات في الانتخابات المحلية والتشريعية الأخيرة...',
-            'badge' => 'negatives',
+            'options' => $ratingOptions,
+            'is_rating' => true,
         ],
         [
-            'key' => 'notes',
-            'title' => 'الملاحظات',
-            'description' => 'شاركنا أي ملاحظات عامة حول تنظيم وسير العملية الانتخابية.',
+            'key' => 'prep_tasks_distribution',
+            'section' => '1. التحضير والتنظيم',
+            'title' => 'توزيع المهام على المناضلين بوضوح',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'prep_logistics',
+            'section' => '1. التحضير والتنظيم',
+            'title' => 'توفر الإمكانيات المادية واللوجستية',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+
+        // 2. الحملة الانتخابية
+        [
+            'key' => 'camp_program_quality',
+            'section' => '2. الحملة الانتخابية',
+            'title' => 'جودة البرنامج الانتخابي وملاءمته لانشغالات المواطن',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'camp_field_activity',
+            'section' => '2. الحملة الانتخابية',
+            'title' => 'نشاط الحملة الميدانية (تجمعات، زيارات، لقاءات جوارية)',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'camp_social_media',
+            'section' => '2. الحملة الانتخابية',
+            'title' => 'استعمال وسائل التواصل الاجتماعي والإعلام',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'camp_design_message',
+            'section' => '2. الحملة الانتخابية',
+            'title' => 'تصميم الملصقات والمنشورات ووضوح الرسالة',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+
+        // 3. التواصل مع المواطن
+        [
+            'key' => 'comm_persuasion',
+            'section' => '3. التواصل مع المواطن',
+            'title' => 'قدرة المترشحين على الإقناع والحوار',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'comm_listening',
+            'section' => '3. التواصل مع المواطن',
+            'title' => 'الاستماع لانشغالات المواطنين والرد عليها',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'comm_presence',
+            'section' => '3. التواصل مع المواطن',
+            'title' => 'حضور الحركة في الأحياء والقصور',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'comm_youth_women',
+            'section' => '3. التواصل مع المواطن',
+            'title' => 'استقطاب الشباب والنساء',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+
+        // 4. انضباط المناضلين
+        [
+            'key' => 'disc_attendance',
+            'section' => '4. انضباط المناضلين',
+            'title' => 'التزام المناضلين بالحضور والمشاركة الفعلية',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'disc_ethics',
+            'section' => '4. انضباط المناضلين',
+            'title' => 'احترام أخلاقيات الحملة وعدم الإساءة للمنافسين',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'disc_teamwork',
+            'section' => '4. انضباط المناضلين',
+            'title' => 'العمل الجماعي وروح الفريق داخل الحركة',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'disc_conflicts',
+            'section' => '4. انضباط المناضلين',
+            'title' => 'التعامل مع الخلافات الداخلية أثناء الحملة',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+
+        // 5. يوم الاقتراع والنتائج
+        [
+            'key' => 'poll_monitoring',
+            'section' => '5. يوم الاقتراع والنتائج',
+            'title' => 'تنظيم مراقبة مكاتب التصويت',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'poll_mobilization',
+            'section' => '5. يوم الاقتراع والنتائج',
+            'title' => 'تعبئة الناخبين يوم الاقتراع',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'poll_results_appeals',
+            'section' => '5. يوم الاقتراع والنتائج',
+            'title' => 'سرعة جمع النتائج والتعامل مع الطعون إن وجدت',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+        [
+            'key' => 'poll_satisfaction',
+            'section' => '5. يوم الاقتراع والنتائج',
+            'title' => 'رضاك العام عن النتيجة المحققة مقارنة بالإمكانيات',
+            'description' => null,
+            'type' => 'single',
+            'required' => true,
+            'options' => $ratingOptions,
+            'is_rating' => true,
+        ],
+
+        // سؤال أخير مفتوح
+        [
+            'key' => 'open_lesson_suggestion',
+            'section' => 'سؤال أخير مفتوح',
+            'title' => 'ما هو أهم درس تعلمته من هذه المشاركة؟ وما اقتراحك للتحسين؟',
+            'description' => 'شاركنا أهم الدروس المستفادة ومقترحاتك العملية للتطوير.',
             'type' => 'text',
             'required' => false,
-            'placeholder' => 'اكتب ملاحظاتك العامة هنا (اختياري)...',
-            'badge' => 'notes',
-        ],
-        [
-            'key' => 'additional',
-            'title' => 'خانة إضافية',
-            'description' => 'مساحة حرة لأي آراء أو اقتراحات أو تعليقات أخرى تود إضافتها.',
-            'type' => 'text',
-            'required' => false,
-            'placeholder' => 'اكتب أي إضافة أو تعليق آخر هنا (اختياري)...',
-            'badge' => 'additional',
+            'placeholder' => 'اكتب إجابتك ومقترحاتك هنا...',
+            'is_rating' => false,
         ],
     ],
 ];

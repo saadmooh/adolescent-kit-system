@@ -98,8 +98,8 @@
                     آراء محبي ومنخرطي حركة البناء الوطني بولاية أدرار في سيرورة العملية الانتخابية ونتائجها
                 </h1>
                 <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-teal-100/90 sm:text-base">
-                    اختر بلديتك من قائمة بلديات ولاية أدرار الـ 16 وحدّد الجنس وأدخل عمرك، ثم شاركنا تعليقك في خانات
-                    الإيجابيات والسلبيات والملاحظات. تُحفظ إجاباتك مباشرة وبشكل آمن على خادمنا.
+                    اختر بلديتك من قائمة بلديات ولاية أدرار الـ 16 وحدّد الجنس وأدخل عمرك، ثم قيّم المحاور الخمسة باختيار
+                    (ممتاز، جيد، متوسط، دون المتوسط، غير مرض) وأضف مقترحاتك في السؤال الأخير.
                 </p>
             </div>
         </div>
@@ -388,113 +388,81 @@
                     </button>
                 </div>
 
-                <div class="mb-6">
-                    <h2 class="text-xl font-black text-teal-950">الخطوة الثانية: تعليقك على الانتخابات المحلية والتشريعية الأخيرة</h2>
-                    <p class="mt-1 text-sm text-stone-500">يرجى ملء خانات الإيجابيات والسلبيات، ويمكنك إضافة ملاحظاتك أو أي تعليق إضافي. الحقول التي تحمل <span class="font-bold text-rose-500">*</span> إلزامية.</p>
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-black text-teal-950">الخطوة الثانية: التقييم حسب المحاور</h2>
+                        <p class="mt-1 text-sm text-stone-500">اختر تقييمك لكل بند: <strong class="text-teal-900">ممتاز، جيد، متوسط، دون المتوسط، غير مرض</strong>.</p>
+                    </div>
+                    <div class="rounded-2xl border border-teal-200 bg-teal-50 px-4 py-2 text-center">
+                        <div class="text-[11px] font-bold text-teal-700">تمت الإجابة</div>
+                        <div class="font-mono text-sm font-black text-teal-950" x-text="answeredRequiredCount + ' / ' + totalRequiredCount"></div>
+                    </div>
                 </div>
 
-                <!-- قائمة الأسئلة -->
-                <div class="space-y-6">
-                    <template x-for="(q, idx) in questions" :key="q.key">
-                        <div class="rounded-2xl border p-5 transition"
-                             :class="errors['answers.' + q.key]
-                                 ? 'border-rose-300 bg-rose-50/30'
-                                 : (q.badge === 'positives' ? 'border-emerald-200/90 bg-emerald-50/20'
-                                 : (q.badge === 'negatives' ? 'border-rose-200/80 bg-rose-50/15'
-                                 : (q.badge === 'notes' ? 'border-teal-200/80 bg-teal-50/15'
-                                 : 'border-stone-200/80 bg-white')))">
-                            <div class="flex items-start gap-3">
-                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black"
-                                      :class="q.badge === 'positives' ? 'bg-emerald-100 text-emerald-800'
-                                          : (q.badge === 'negatives' ? 'bg-rose-100 text-rose-800'
-                                          : (q.badge === 'notes' ? 'bg-teal-100 text-teal-800'
-                                          : 'bg-amber-100 text-amber-800'))"
-                                      x-text="idx + 1"></span>
-                                <div class="flex-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="text-base font-bold leading-snug text-teal-950">
-                                            <span x-text="q.title"></span>
-                                            <span x-show="q.required" class="text-rose-500">*</span>
-                                        </h3>
-                                        <span x-show="!q.required" class="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-500">اختياري</span>
+                <!-- المحاور والأسئلة -->
+                <div class="space-y-8">
+                    <template x-for="group in groupedSections" :key="group.name">
+                        <div class="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm">
+                            <!-- ترويسة المحور -->
+                            <div class="border-b border-stone-100 bg-gradient-to-l from-teal-900 to-teal-800 px-5 py-3.5 text-white">
+                                <h3 class="text-base font-black" x-text="group.name"></h3>
+                            </div>
+
+                            <div class="divide-y divide-stone-100 p-4 sm:p-5">
+                                <template x-for="(q, idx) in group.items" :key="q.key">
+                                    <div :id="'q-card-' + q.key"
+                                         class="py-4 first:pt-1 last:pb-1 transition"
+                                         :class="errors['answers.' + q.key] ? 'rounded-2xl bg-rose-50/70 px-3 -mx-3 ring-1 ring-rose-300' : ''">
+                                        <div class="flex items-start gap-2.5">
+                                            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-[11px] font-black text-amber-800"
+                                                  x-text="q.is_rating ? (idx + 1) : '✎'"></span>
+                                            <div class="flex-1">
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <h4 class="text-sm font-bold leading-snug text-teal-950 sm:text-base">
+                                                        <span x-text="q.title"></span>
+                                                        <span x-show="q.required" class="text-rose-500">*</span>
+                                                    </h4>
+                                                    <span x-show="!q.required" class="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-500">اختياري</span>
+                                                </div>
+                                                <p x-show="q.description" x-text="q.description" class="mt-1 text-xs text-stone-500"></p>
+                                            </div>
+                                        </div>
+
+                                        <!-- تقييم خماسي: ممتاز، جيد، متوسط، دون المتوسط، غير مرض -->
+                                        <div x-show="q.type === 'single' && q.is_rating" class="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                                            <template x-for="option in (q.options || [])" :key="option">
+                                                <button type="button"
+                                                        @click="setAnswer(q.key, option)"
+                                                        class="flex items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 py-2.5 text-center text-xs font-black transition active:scale-[0.97] sm:text-[13px]"
+                                                        :class="answers[q.key] === option
+                                                            ? ratingSelectedClass(option)
+                                                            : 'border-stone-200 bg-stone-50/70 text-stone-700 hover:border-teal-300 hover:bg-white'">
+                                                    <svg x-show="answers[q.key] === option" class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                                    </svg>
+                                                    <span x-text="option"></span>
+                                                </button>
+                                            </template>
+                                        </div>
+
+                                        <!-- نوع: نص مفتوح -->
+                                        <div x-show="q.type === 'text'" class="mt-4">
+                                            <textarea rows="4"
+                                                      x-model="answers[q.key]"
+                                                      maxlength="2000"
+                                                      :placeholder="q.placeholder || 'اكتب إجابتك هنا...'"
+                                                      class="w-full rounded-2xl border border-stone-200 bg-stone-50/40 p-4 text-sm font-medium leading-relaxed text-teal-950 placeholder:text-stone-400 transition focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-teal-600/10"></textarea>
+                                            <div class="mt-1 flex justify-end text-[11px] text-stone-400">
+                                                <span x-text="(answers[q.key] || '').length + ' / 2000'"></span>
+                                            </div>
+                                        </div>
+
+                                        <p x-show="errors['answers.' + q.key]"
+                                           x-text="errors['answers.' + q.key]"
+                                           class="mt-2 text-xs font-bold text-rose-600"></p>
                                     </div>
-                                    <p x-show="q.description" x-text="q.description" class="mt-1 text-xs text-stone-500"></p>
-                                </div>
-                            </div>
-
-                            <!-- نوع: مقياس تقييم 1 - 5 -->
-                            <div x-show="q.type === 'scale'" class="mt-5">
-                                <div class="grid grid-cols-5 gap-2 sm:gap-3">
-                                    <template x-for="n in [1, 2, 3, 4, 5]" :key="n">
-                                        <button type="button"
-                                                @click="setAnswer(q.key, n)"
-                                                class="flex flex-col items-center justify-center rounded-2xl border-2 py-3.5 text-lg font-black transition active:scale-95"
-                                                :class="answers[q.key] === n
-                                                    ? 'border-teal-600 bg-teal-700 text-white shadow-md shadow-teal-700/20'
-                                                    : 'border-stone-200 bg-stone-50 text-teal-900 hover:border-amber-400 hover:bg-amber-50'">
-                                            <span x-text="n"></span>
-                                        </button>
-                                    </template>
-                                </div>
-                                <div class="mt-2 flex items-center justify-between text-[11px] font-semibold text-stone-500">
-                                    <span x-text="q.min_label || 'الأقل'"></span>
-                                    <span x-text="q.max_label || 'الأعلى'"></span>
-                                </div>
-                            </div>
-
-                            <!-- نوع: اختيار واحد -->
-                            <div x-show="q.type === 'single'" class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                                <template x-for="option in (q.options || [])" :key="option">
-                                    <button type="button"
-                                            @click="setAnswer(q.key, option)"
-                                            class="flex items-center gap-3 rounded-xl border px-4 py-3 text-right text-sm font-semibold transition"
-                                            :class="answers[q.key] === option
-                                                ? 'border-teal-600 bg-teal-50 text-teal-950 ring-2 ring-teal-600/20'
-                                                : 'border-stone-200 bg-stone-50/50 text-stone-700 hover:border-teal-300 hover:bg-white'">
-                                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition"
-                                              :class="answers[q.key] === option ? 'border-teal-700 bg-teal-700' : 'border-stone-300 bg-white'">
-                                            <span x-show="answers[q.key] === option" class="h-2 w-2 rounded-full bg-white"></span>
-                                        </span>
-                                        <span x-text="option"></span>
-                                    </button>
                                 </template>
                             </div>
-
-                            <!-- نوع: اختيار متعدد -->
-                            <div x-show="q.type === 'multiple'" class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                                <template x-for="option in (q.options || [])" :key="option">
-                                    <button type="button"
-                                            @click="toggleMultiAnswer(q.key, option)"
-                                            class="flex items-center gap-3 rounded-xl border px-4 py-3 text-right text-sm font-semibold transition"
-                                            :class="hasMultiAnswer(q.key, option)
-                                                ? 'border-amber-500 bg-amber-50/80 text-teal-950 ring-2 ring-amber-500/20'
-                                                : 'border-stone-200 bg-stone-50/50 text-stone-700 hover:border-amber-300 hover:bg-white'">
-                                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition"
-                                              :class="hasMultiAnswer(q.key, option) ? 'border-amber-600 bg-amber-600 text-white' : 'border-stone-300 bg-white'">
-                                            <svg x-show="hasMultiAnswer(q.key, option)" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                                            </svg>
-                                        </span>
-                                        <span x-text="option"></span>
-                                    </button>
-                                </template>
-                            </div>
-
-                            <!-- نوع: نص مفتوح -->
-                            <div x-show="q.type === 'text'" class="mt-4">
-                                <textarea rows="4"
-                                          x-model="answers[q.key]"
-                                          maxlength="2000"
-                                          :placeholder="q.placeholder || 'اكتب إجابتك هنا...'"
-                                          class="w-full rounded-2xl border border-stone-200 bg-white p-4 text-sm font-medium leading-relaxed text-teal-950 placeholder:text-stone-400 transition focus:border-teal-600 focus:outline-none focus:ring-4 focus:ring-teal-600/10"></textarea>
-                                <div class="mt-1 flex justify-end text-[11px] text-stone-400">
-                                    <span x-text="(answers[q.key] || '').length + ' / 2000'"></span>
-                                </div>
-                            </div>
-
-                            <p x-show="errors['answers.' + q.key]"
-                               x-text="errors['answers.' + q.key]"
-                               class="mt-3 text-xs font-bold text-rose-600"></p>
                         </div>
                     </template>
                 </div>
@@ -647,6 +615,37 @@
                     return '';
                 },
 
+                get groupedSections() {
+                    const map = new Map();
+                    for (const q of this.questions) {
+                        const sec = q.section || 'الأسئلة';
+                        if (!map.has(sec)) map.set(sec, []);
+                        map.get(sec).push(q);
+                    }
+                    return Array.from(map.entries()).map(([name, items]) => ({ name, items }));
+                },
+
+                get totalRequiredCount() {
+                    return this.questions.filter((q) => q.required).length;
+                },
+
+                get answeredRequiredCount() {
+                    return this.questions.filter((q) => {
+                        if (!q.required) return false;
+                        const val = this.answers[q.key];
+                        if (q.type === 'multiple') return Array.isArray(val) && val.length > 0;
+                        return val !== '' && val !== null && val !== undefined && (typeof val !== 'string' || val.trim() !== '');
+                    }).length;
+                },
+
+                ratingSelectedClass(option) {
+                    if (option === 'ممتاز') return 'border-emerald-600 bg-emerald-600 text-white shadow-sm';
+                    if (option === 'جيد') return 'border-teal-600 bg-teal-600 text-white shadow-sm';
+                    if (option === 'متوسط') return 'border-amber-500 bg-amber-500 text-white shadow-sm';
+                    if (option === 'دون المتوسط') return 'border-orange-500 bg-orange-500 text-white shadow-sm';
+                    return 'border-rose-600 bg-rose-600 text-white shadow-sm';
+                },
+
                 selectCommune(commune) {
                     this.communeCode = commune.code;
                     delete this.errors.commune_code;
@@ -730,7 +729,12 @@
                     }
 
                     if (Object.keys(this.errors).length > 0) {
-                        this.generalError = 'يرجى الإجابة عن جميع الأسئلة الإلزامية قبل الإرسال.';
+                        this.generalError = 'يرجى استكمال تقييم جميع البنود الإلزامية قبل الإرسال.';
+                        const firstKey = Object.keys(this.errors)[0].replace('answers.', '');
+                        const el = document.getElementById('q-card-' + firstKey);
+                        if (el) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
                         return false;
                     }
                     return true;
